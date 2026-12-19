@@ -2,7 +2,7 @@
 title: Get help
 desc: How to reach a person, and what to send so we can fix it fast.
 ---
-Email **[support@javonixone.com](mailto:support@javonixone.com)** — a person answers, usually the same business day. For buying questions, **[sales@javonixone.com](mailto:sales@javonixone.com)**.
+Use the **[contact form](../contact.html)** — pick Question, Pre-sales, Technical support, License or billing, or Feature idea — or email **[support@javonixone.com](mailto:support@javonixone.com)**. A person answers, usually the same business day. For buying questions, **[sales@javonixone.com](mailto:sales@javonixone.com)**.
 
 ## Help us help you
 

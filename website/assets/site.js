@@ -2,7 +2,7 @@
 const CONFIG = {
   api: "https://api.javonixone.com",          // RfidInventory.LicensingApi
   // Cloudflare dashboard → Turnstile → your widget → Site key. Add pos.javonixone.com to the widget's hostnames.
-  turnstileSiteKey: "REPLACE_WITH_TURNSTILE_SITE_KEY",
+  turnstileSiteKey: "0x4AAAAAAGNpwxBjA7nZX9M2",
   plans: [
     { id: "starter",  name: "Starter",  registers: "1 register",         month: 29,  year: 290,  blurb: "A single counter, stand or truck.",
       perks: ["Every feature included", "Unlimited items and sales", "Automatic updates", "Email support"] },
