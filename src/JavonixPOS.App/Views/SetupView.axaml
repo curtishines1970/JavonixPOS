@@ -1,0 +1,266 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.SetupView">
+  <Grid ColumnDefinitions="420,*">
+
+    <!-- Left rail: brand + progress -->
+    <Border Background="{DynamicResource HeroBrush}" ClipToBounds="True">
+      <Grid>
+        <Ellipse Width="520" Height="520" Fill="#0FFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-200,-260,0" />
+        <Ellipse Width="300" Height="300" Fill="#0AFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-120,0,0,-120" />
+        <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="40,44">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="10" Height="10" CornerRadius="5" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="JavonixPOS" FontWeight="ExtraBold" FontSize="16" Foreground="#FFFFFF" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Spacing="12" Margin="0,56,0,0">
+            <TextBlock Text="Ring up your first sale in about five minutes." FontSize="30" FontWeight="ExtraBold" TextWrapping="Wrap" Foreground="#FFFFFF" />
+            <TextBlock TextWrapping="Wrap" Foreground="#B3FFFFFF" FontSize="14"
+                       Text="Everything here can be changed later in the back office. No internet? Keep selling — registers work offline and catch up on their own." />
+          </StackPanel>
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Steps}" Margin="0,44,0,0" IsVisible="{Binding !IsWelcome}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,18">
+                  <Grid Width="32" Height="32">
+                    <Ellipse Fill="#FFFFFF" IsVisible="{Binding IsCurrent}" />
+                    <Ellipse Fill="{DynamicResource AccentBrush}" IsVisible="{Binding IsDone}" />
+                    <Ellipse Stroke="#4DFFFFFF" StrokeThickness="1.5" IsVisible="{Binding IsTodo}" />
+                    <TextBlock Text="{Binding Number}" FontWeight="ExtraBold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{DynamicResource BrandBrush}" IsVisible="{Binding IsCurrent}" />
+                    <TextBlock Text="{Binding Number}" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="#99FFFFFF" IsVisible="{Binding IsTodo}" />
+                    <PathIcon Data="{x:Static s:Icons.Check}" Width="16" Height="16" Foreground="#15171C" IsVisible="{Binding IsDone}" />
+                  </Grid>
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" Margin="14,0,0,0" VerticalAlignment="Center" FontSize="15"
+                             FontWeight="Bold" Foreground="#FFFFFF" Opacity="{Binding IsTodo, Converter={x:Static s:Labels.DimWhenTrue}}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Grid.Row="3" Spacing="10">
+            <Button Classes="chrome" Command="{Binding HelpCommand}" HorizontalAlignment="Left" CornerRadius="999" Padding="14,8" Background="#1AFFFFFF">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{x:Static s:Icons.Help}" Foreground="#FFFFFF" Width="16" Height="16" />
+                <TextBlock Text="Setup guide" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13" />
+              </StackPanel>
+            </Button>
+            <TextBlock Text="Need a hand? support@javonixone.com" Foreground="#80FFFFFF" FontSize="12" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Column="1">
+      <StackPanel MaxWidth="680" Margin="64,56" Spacing="8">
+
+        <!-- ================= Welcome ================= -->
+        <StackPanel IsVisible="{Binding IsWelcome}" Spacing="12">
+          <TextBlock Classes="eyebrow" Text="WELCOME" />
+          <TextBlock Classes="display" Text="How will this register be used?" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="Pick one. A fireworks tent with three registers on a switch? Make one the main register, then join the others to it." TextWrapping="Wrap" Margin="0,0,0,12" />
+          <Button Classes="choice" Command="{Binding ChooseCommand}" CommandParameter="Standalone">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconBadge" Width="52" Height="52" CornerRadius="14"><PathIcon Data="{x:Static s:Icons.Store}" Width="26" Height="26" /></Border>
+              <StackPanel Grid.Column="1" Spacing="3" Margin="16,0" VerticalAlignment="Center">
+                <TextBlock Classes="h2" Text="This is my only register" />
+                <TextBlock Classes="muted" Text="Everything is stored on this computer." TextWrapping="Wrap" FontWeight="Normal" />
+              </StackPanel>
+              <PathIcon Grid.Column="2" Data="{x:Static s:Icons.Chevron}" Foreground="{DynamicResource MutedBrush}" />
+            </Grid>
+          </Button>
+          <Button Classes="choice" Command="{Binding ChooseCommand}" CommandParameter="Main">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconBadge" Width="52" Height="52" CornerRadius="14"><PathIcon Data="{x:Static s:Icons.Network}" Width="26" Height="26" /></Border>
+              <StackPanel Grid.Column="1" Spacing="3" Margin="16,0" VerticalAlignment="Center">
+                <TextBlock Classes="h2" Text="This is the main register" />
+                <TextBlock Classes="muted" Text="It keeps the master inventory. Other registers on the same network connect to it — no server needed." TextWrapping="Wrap" FontWeight="Normal" />
+              </StackPanel>
+              <PathIcon Grid.Column="2" Data="{x:Static s:Icons.Chevron}" Foreground="{DynamicResource MutedBrush}" />
+            </Grid>
+          </Button>
+          <Button Classes="choice" Command="{Binding ChooseCommand}" CommandParameter="Joined">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconBadge" Width="52" Height="52" CornerRadius="14"><PathIcon Data="{x:Static s:Icons.Cart}" Width="26" Height="26" /></Border>
+              <StackPanel Grid.Column="1" Spacing="3" Margin="16,0" VerticalAlignment="Center">
+                <TextBlock Classes="h2" Text="Join an existing register" />
+                <TextBlock Classes="muted" Text="Finds the main register on your network and copies its items, prices and settings." TextWrapping="Wrap" FontWeight="Normal" />
+              </StackPanel>
+              <PathIcon Grid.Column="2" Data="{x:Static s:Icons.Chevron}" Foreground="{DynamicResource MutedBrush}" />
+            </Grid>
+          </Button>
+        </StackPanel>
+
+        <!-- ================= Join ================= -->
+        <StackPanel IsVisible="{Binding IsJoin}" Spacing="6">
+          <TextBlock Classes="display" Text="Find the main register" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="Both computers need to be on the same network (a switch or router is enough). The join code is on the main register under Back office → Network." />
+          <TextBlock Classes="label" Text="MAIN REGISTERS FOUND" />
+          <ListBox Classes="rows" ItemsSource="{Binding FoundMains}" SelectedItem="{Binding SelectedMain}" MaxHeight="220">
+            <ListBox.ItemTemplate>
+              <DataTemplate><TextBlock Text="{Binding Display}" /></DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="quiet" Content="Search again" Command="{Binding SearchCommand}" />
+            <TextBlock Text="Searching…" IsVisible="{Binding Searching}" VerticalAlignment="Center" Classes="muted" />
+          </StackPanel>
+          <TextBlock Classes="label" Text="OR TYPE ITS ADDRESS (OPTIONAL)" />
+          <TextBox Text="{Binding ManualAddress}" Watermark="192.168.1.20" />
+          <TextBlock Classes="label" Text="JOIN CODE" />
+          <TextBox Text="{Binding JoinCode}" Watermark="6 digits" MaxLength="6" FontSize="22" />
+          <TextBlock Classes="label" Text="NAME FOR THIS REGISTER" />
+          <TextBox Text="{Binding StationName}" Watermark="Register 2" />
+        </StackPanel>
+
+        <!-- ================= Business ================= -->
+        <StackPanel IsVisible="{Binding IsBusiness}" Spacing="6">
+          <TextBlock Classes="display" Text="Tell us about your business" />
+          <TextBlock Classes="label" Text="BUSINESS NAME" />
+          <TextBox Text="{Binding BusinessName}" Watermark="Big Bang Fireworks" FontSize="18" />
+          <TextBlock Classes="label" Text="WHAT KIND OF BUSINESS?" />
+          <TextBlock Classes="muted" Text="We'll set up starter categories that fit." Margin="0,0,0,6" />
+          <ListBox ItemsSource="{Binding BusinessTypes}" SelectedItem="{Binding BusinessType}" Classes="rows">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="Auto,*" Margin="2">
+                  <Border Classes="iconBadge" Width="40" Height="40"><PathIcon Data="{Binding Icon}" Width="20" Height="20" /></Border>
+                  <StackPanel Grid.Column="1" Spacing="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontWeight="Bold" />
+                    <TextBlock Text="{Binding Blurb}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Grid ColumnDefinitions="*,16,*">
+            <StackPanel>
+              <TextBlock Classes="label" Text="PHONE" />
+              <TextBox Text="{Binding Phone}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="STATE" />
+              <TextBox Text="{Binding State}" Watermark="TX" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="label" Text="ADDRESS (PRINTED ON RECEIPTS)" />
+          <TextBox Text="{Binding Address}" Watermark="123 Main St" />
+          <TextBox Text="{Binding CityStateZip}" Watermark="Springfield, TX 75000" Margin="0,8,0,0" />
+          <TextBlock Classes="label" Text="NAME FOR THIS REGISTER" />
+          <TextBox Text="{Binding StationName}" />
+        </StackPanel>
+
+        <!-- ================= Tax ================= -->
+        <StackPanel IsVisible="{Binding IsTax}" Spacing="6">
+          <TextBlock Classes="display" Text="Sales tax" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Enter the combined rate you collect (state + county + city). You can add more rates later — for example a separate rate for fireworks or prepared food, or tax-free items." />
+          <TextBlock Classes="label" Text="NAME ON RECEIPTS" />
+          <TextBox Text="{Binding TaxName}" />
+          <TextBlock Classes="label" Text="RATE (%)" />
+          <NumericUpDown Value="{Binding TaxRate}" Minimum="0" Maximum="30" Increment="0.05" FormatString="0.###" Width="200" HorizontalAlignment="Left" FontSize="20" />
+          <CheckBox IsChecked="{Binding PricesIncludeTax}" Margin="0,16,0,0"
+                    Content="My prices already include tax (common at stands and events with round prices)" />
+        </StackPanel>
+
+        <!-- ================= Owner ================= -->
+        <StackPanel IsVisible="{Binding IsOwner}" Spacing="6">
+          <TextBlock Classes="display" Text="Create the owner's PIN" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="You'll use it to sign in and to approve refunds and discounts. Add cashiers later, each with their own PIN." />
+          <TextBlock Classes="label" Text="YOUR NAME" />
+          <TextBox Text="{Binding OwnerName}" />
+          <Grid ColumnDefinitions="*,16,*">
+            <StackPanel>
+              <TextBlock Classes="label" Text="PIN (4–8 DIGITS)" />
+              <TextBox Text="{Binding OwnerPin}" PasswordChar="●" MaxLength="8" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="TYPE IT AGAIN" />
+              <TextBox Text="{Binding OwnerPinConfirm}" PasswordChar="●" MaxLength="8" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+
+        <!-- ================= Look ================= -->
+        <StackPanel IsVisible="{Binding IsLook}" Spacing="6">
+          <TextBlock Classes="display" Text="Make it yours" />
+          <TextBlock Classes="muted" Text="Your logo shows on the register, the customer screen and receipts." TextWrapping="Wrap" />
+          <TextBlock Classes="label" Text="LOGO" />
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <Border Width="120" Height="120" CornerRadius="10" Background="{DynamicResource SunkenBrush}">
+              <Image Source="{Binding LogoPreview}" Stretch="Uniform" Margin="10" />
+            </Border>
+            <Button Classes="quiet" Content="Choose a picture…" Command="{Binding PickLogoCommand}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Classes="label" Text="MAIN COLOR" />
+          <ItemsControl ItemsSource="{Binding Swatches}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Classes="swatch" Background="{Binding Converter={x:Static s:Labels.Brush}}"
+                        Command="{Binding $parent[UserControl].DataContext.PickColorCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Text="Or a hex color:" VerticalAlignment="Center" Classes="muted" />
+            <TextBox Text="{Binding PrimaryColor}" Width="140" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- ================= License ================= -->
+        <StackPanel IsVisible="{Binding IsLicense}" Spacing="6">
+          <TextBlock Classes="display" Text="Start your free trial" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="30 days, every feature, no credit card. Already bought JavonixPOS? Enter your key instead." />
+          <Border Classes="card" Margin="0,12,0,0">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Free trial" />
+              <TextBlock Classes="label" Text="EMAIL (FOR SETUP TIPS AND YOUR RECEIPTS — OPTIONAL)" />
+              <TextBox Text="{Binding Email}" Watermark="you@business.com" />
+              <Button Classes="primary" Content="Start 30-day trial" Command="{Binding StartTrialCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Margin="0,8,0,0">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="I have a license key" />
+              <TextBox Text="{Binding LicenseKey}" Watermark="JXP-XXXXX-XXXXX-XXXXX-XXXXX" FontFamily="Consolas,Menlo,monospace" />
+              <Button Classes="quiet" Content="Activate" Command="{Binding ActivateCommand}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+          <Button Classes="link" Content="Skip for now" Command="{Binding SkipLicenseCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+        </StackPanel>
+
+        <!-- ================= Done ================= -->
+        <StackPanel IsVisible="{Binding IsDone}" Spacing="12">
+          <TextBlock Classes="display" Text="You're ready to sell." />
+          <TextBlock Classes="muted" Text="{Binding LicenseResult}" TextWrapping="Wrap" />
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h2" Text="Good next steps" />
+              <TextBlock TextWrapping="Wrap" Text="1.  Back office → Import: load your inventory from Excel or CSV (there's a template)." />
+              <TextBlock TextWrapping="Wrap" Text="2.  Back office → Hardware: pick your receipt printer and card reader, then print a test." />
+              <TextBlock TextWrapping="Wrap" Text="3.  Back office → Employees: add a PIN for each cashier." />
+            </StackPanel>
+          </Border>
+          <Button Classes="primary" Content="Open the register" Command="{Binding FinishCommand}" HorizontalAlignment="Left" FontSize="18" Padding="28,14" />
+        </StackPanel>
+
+        <!-- error + footer buttons -->
+        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,12,0,0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0">
+          <Button Classes="quiet" Content="Back" Command="{Binding BackCommand}" IsVisible="{Binding ShowBack}" />
+          <Button Grid.Column="2" Classes="primary" Content="Continue" Command="{Binding NextCommand}" Padding="32,12"
+                  IsVisible="{Binding ShowContinue}" IsEnabled="{Binding !Busy}" />
+        </Grid>
+        <Button Classes="primary" Content="Connect to the main register" Command="{Binding JoinCommand}" IsVisible="{Binding IsJoin}"
+                HorizontalAlignment="Right" IsEnabled="{Binding !Busy}" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,146 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.DashboardView">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Bars">
+      <Grid ColumnDefinitions="140,*,Auto" Margin="0,4">
+        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <Border Grid.Column="1" Height="10" CornerRadius="5" Background="{DynamicResource SunkenBrush}" Margin="10,0">
+          <Border HorizontalAlignment="Left" CornerRadius="5" Background="{DynamicResource BrandGradientBrush}"
+                  Width="{Binding Fraction, Converter={x:Static s:Labels.BarWidth}}" />
+        </Border>
+        <TextBlock Grid.Column="2" Text="{Binding Value}" Classes="muted" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Margin="36,28" Spacing="20">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel><TextBlock Classes="eyebrow" Text="OVERVIEW" /><TextBlock Classes="display" Text="{Binding RangeText}" /></StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="chip" Content="Today" Command="{Binding SetRangeCommand}" CommandParameter="today" />
+          <Button Classes="chip" Content="Yesterday" Command="{Binding SetRangeCommand}" CommandParameter="yesterday" />
+          <Button Classes="chip" Content="7 days" Command="{Binding SetRangeCommand}" CommandParameter="week" />
+          <Button Classes="chip" Content="30 days" Command="{Binding SetRangeCommand}" CommandParameter="month" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Text="{Binding ScopeNote}" Foreground="{DynamicResource DangerBrush}" IsVisible="{Binding ScopeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <!-- headline numbers -->
+      <UniformGrid Columns="4">
+        <Border Classes="card" Margin="0,0,16,0">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="muted" Text="Net sales" FontWeight="SemiBold" />
+              <TextBlock FontSize="30" FontWeight="ExtraBold" Text="{Binding Summary.Net, StringFormat='{}{0:C}'}" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="iconBadge" VerticalAlignment="Top"><PathIcon Data="{x:Static s:Icons.Trending}" /></Border>
+          </Grid>
+        </Border>
+        <Border Classes="card" Margin="0,0,16,0">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="muted" Text="Sales" FontWeight="SemiBold" />
+              <TextBlock FontSize="30" FontWeight="ExtraBold" Text="{Binding Summary.SaleCount}" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="iconBadge" VerticalAlignment="Top"><PathIcon Data="{x:Static s:Icons.Receipt}" /></Border>
+          </Grid>
+        </Border>
+        <Border Classes="card" Margin="0,0,16,0">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="muted" Text="Average sale" FontWeight="SemiBold" />
+              <TextBlock FontSize="30" FontWeight="ExtraBold" Text="{Binding Summary.AverageTicket, StringFormat='{}{0:C}'}" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="iconBadge" VerticalAlignment="Top"><PathIcon Data="{x:Static s:Icons.Chart}" /></Border>
+          </Grid>
+        </Border>
+        <Border Classes="card">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="muted" Text="Tax collected" FontWeight="SemiBold" />
+              <TextBlock FontSize="30" FontWeight="ExtraBold" Text="{Binding Summary.Tax, StringFormat='{}{0:C}'}" />
+            </StackPanel>
+            <Border Grid.Column="1" Classes="iconBadge" VerticalAlignment="Top"><PathIcon Data="{x:Static s:Icons.TaxIcon}" /></Border>
+          </Grid>
+        </Border>
+      </UniformGrid>
+
+      <Grid ColumnDefinitions="*,20,*">
+        <StackPanel Spacing="20">
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="By hour" />
+              <ItemsControl ItemsSource="{Binding Hours}" ItemTemplate="{StaticResource Bars}" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Payments" />
+              <ItemsControl ItemsSource="{Binding Payments}" ItemTemplate="{StaticResource Bars}" />
+              <TextBlock Classes="h2" Text="Registers" Margin="0,12,0,0" />
+              <ItemsControl ItemsSource="{Binding Registers}" ItemTemplate="{StaticResource Bars}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Spacing="20">
+          <!-- cash drawer -->
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Cash drawer" />
+              <StackPanel Spacing="8" IsVisible="{Binding NoShift}">
+                <TextBlock Classes="muted" Text="Start the day by counting the cash you put in the drawer." TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <NumericUpDown Value="{Binding OpeningCash}" Minimum="0" Increment="10" FormatString="C" Width="180" />
+                  <Button Classes="primary" Content="Open drawer" Command="{Binding OpenShiftCommand}" />
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Spacing="8" IsVisible="{Binding HasShift}">
+                <TextBlock Text="{Binding ShiftText}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock>
+                  <Run Text="Should be in the drawer: " /><Run Text="{Binding ExpectedCash, StringFormat='{}{0:C}'}" FontWeight="Bold" />
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <NumericUpDown Value="{Binding CountedCash}" Minimum="0" Increment="1" FormatString="C" Width="180" Watermark="Counted" />
+                  <Button Classes="primary" Content="Close &amp; print end of day" Command="{Binding CloseShiftCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Best sellers" />
+              <ItemsControl ItemsSource="{Binding TopItems}" ItemTemplate="{StaticResource Bars}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Running low" />
+              <TextBlock Classes="muted" Text="Nothing is below its reorder level." IsVisible="{Binding NoLowStock}" />
+              <ItemsControl ItemsSource="{Binding LowStock}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Grid.Column="1" Text="{Binding QuantityOnHand, StringFormat='{}{0:0.##} left'}" Foreground="{DynamicResource DangerBrush}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="quiet" Content="Print this report" Command="{Binding PrintReportCommand}" />
+            <Button Classes="quiet" Content="Export to Excel (CSV)" Command="{Binding ExportCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

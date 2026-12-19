@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "JavonixPOS (dev license)": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "JAVONIXPOS_DEV_LICENSE": "1"
+      }
+    }
+  }
+}

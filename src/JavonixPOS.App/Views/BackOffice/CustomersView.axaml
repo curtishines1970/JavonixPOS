@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.CustomersView">
+  <Grid ColumnDefinitions="400,*">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="28,24,12,24">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="h1" Text="Customers" />
+        <Button Grid.Column="1" Classes="primary" Content="+ New customer" Command="{Binding NewCommand}" />
+      </Grid>
+      <StackPanel Grid.Row="1" Margin="0,10,0,10" Spacing="8">
+        <Border Classes="card" Padding="16">
+          <StackPanel Spacing="6">
+            <CheckBox Content="Rewards program on" IsChecked="{Binding Store.LoyaltyEnabled}" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <NumericUpDown Value="{Binding Store.PointsPerDollar}" Minimum="0" Increment="0.5" FormatString="0.##" Width="110" />
+              <TextBlock Text="points per $1" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <NumericUpDown Value="{Binding Store.RewardThresholdPoints}" Minimum="1" FormatString="0" Width="110" />
+              <TextBlock Text="points =" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Store.RewardValue}" Minimum="0" FormatString="0.00" Width="110" />
+              <TextBlock Text="off" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button Classes="quiet" Content="Save rewards settings" Command="{Binding SaveLoyaltyCommand}" HorizontalAlignment="Left" />
+          </StackPanel>
+        </Border>
+        <TextBox Text="{Binding Search}" Watermark="Search name or phone" />
+      </StackPanel>
+      <ListBox Grid.Row="2" Classes="rows" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Phone}" Classes="muted" FontSize="12" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding Points, StringFormat='{}{0} pts'}" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+    <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0">
+      <Grid>
+        <TextBlock Classes="muted" Text="Pick a customer, or add one." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasEdit}" />
+        <ScrollViewer IsVisible="{Binding HasEdit}">
+          <StackPanel Margin="32,24" Spacing="4" MaxWidth="640" HorizontalAlignment="Left">
+            <TextBlock Classes="label" Text="NAME" />
+            <TextBox Text="{Binding Edit.Name}" />
+            <Grid ColumnDefinitions="*,16,*">
+              <StackPanel>
+                <TextBlock Classes="label" Text="PHONE" />
+                <TextBox Text="{Binding Edit.Phone}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="EMAIL" />
+                <TextBox Text="{Binding Edit.Email}" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="label" Text="NOTES" />
+            <TextBox Text="{Binding Edit.Notes}" AcceptsReturn="True" Height="80" TextWrapping="Wrap" />
+            <Border Classes="card" Margin="0,16,0,0">
+              <StackPanel Spacing="8">
+                <TextBlock>
+                  <Run Text="{Binding Edit.Points}" FontSize="22" FontWeight="Bold" /><Run Text=" points  ·  lifetime " /><Run Text="{Binding Edit.LifetimeSpend, StringFormat='{}{0:C}'}" />
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanAdjustPoints}">
+                  <NumericUpDown Value="{Binding PointsDelta}" FormatString="0" Width="150" Watermark="+ or −" />
+                  <Button Classes="quiet" Content="Adjust points" Command="{Binding AdjustPointsCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,24,0,40">
+              <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsNew}" />
+              <Button Grid.Column="2" Classes="primary" Content="Save" Command="{Binding SaveCommand}" Padding="40,12" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

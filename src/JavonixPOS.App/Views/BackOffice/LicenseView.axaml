@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="JavonixPOS.App.Views.BackOffice.LicenseView">
+  <ScrollViewer>
+    <StackPanel Margin="36,28" Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
+      <TextBlock Classes="display" Text="License" />
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h1" Text="{Binding PlanText}" />
+          <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Registers}" Classes="muted" />
+          <TextBlock Text="{Binding KeyText}" FontFamily="Consolas,Menlo,monospace" Classes="muted" IsVisible="{Binding HasKey}" />
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+            <Button Classes="quiet" Content="Check now" Command="{Binding CheckCommand}" IsEnabled="{Binding !Busy}" />
+            <Button Classes="danger" Content="Move license off this computer" Command="{Binding DeactivateCommand}" IsVisible="{Binding HasKey}" IsEnabled="{Binding !Busy}" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding HasKey}"
+                     Text="Every plan includes automatic updates. Season Pass: start your next season whenever you like on this same key — nothing on your registers is lost." />
+          <Button Classes="link" Content="Renew or start a new season" Command="{Binding RenewCommand}" IsVisible="{Binding HasKey}" HorizontalAlignment="Left" />
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+            <TextBlock Text="{Binding VersionText}" Classes="muted" VerticalAlignment="Center" />
+            <Button Classes="link" Content="Check for updates" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding !Busy}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding IsTrialOrNone}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Enter a license key" />
+          <TextBlock Classes="muted" Text="It's in the email you got after buying." />
+          <TextBox Text="{Binding Key}" Watermark="JXP-XXXXX-XXXXX-XXXXX-XXXXX" FontFamily="Consolas,Menlo,monospace" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="primary" Content="Activate" Command="{Binding ActivateCommand}" IsEnabled="{Binding !Busy}" />
+            <Button Classes="quiet" Content="See plans &amp; buy" Command="{Binding BuyCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding Message}" FontWeight="SemiBold" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.HardwareView">
+  <ScrollViewer>
+    <StackPanel Margin="36,28" Spacing="16" MaxWidth="820" HorizontalAlignment="Left">
+      <TextBlock Classes="display" Text="Hardware" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="These settings are for this register only. Barcode scanners that act like a keyboard (most USB scanners) work with no setup — just plug them in." />
+
+      <!-- printer -->
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="Receipt printer" />
+          <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap" Text="Works with ESC/POS printers: Epson TM series, Star (ESC/POS mode), Bixolon, Rongta, MUNBYN, Xprinter and most 58/80 mm thermal printers." />
+          <ComboBox ItemsSource="{Binding PrinterKinds}" SelectedItem="{Binding Printer}" Margin="0,6,0,0">
+            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static s:Labels.Enum}}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <StackPanel IsVisible="{Binding ShowNetwork}">
+            <TextBlock Classes="label" Text="PRINTER IP ADDRESS (PORT 9100 UNLESS YOU ADD :PORT)" />
+            <TextBox Text="{Binding PrinterAddress}" Watermark="192.168.1.50" Width="260" HorizontalAlignment="Left" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Text="A network printer can be shared: set every register to the same address." />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowQueue}">
+            <TextBlock Classes="label" Text="PRINTER" />
+            <ComboBox ItemsSource="{Binding InstalledPrinters}" SelectedItem="{Binding PrinterName}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowSerial}" Orientation="Horizontal" Spacing="12">
+            <StackPanel>
+              <TextBlock Classes="label" Text="PORT" />
+              <ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding PrinterPort}" Width="160" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Classes="label" Text="SPEED (BAUD)" />
+              <NumericUpDown Value="{Binding PrinterBaud}" Minimum="1200" Maximum="115200" Increment="9600" FormatString="0" Width="160" />
+            </StackPanel>
+          </StackPanel>
+          <WrapPanel Margin="0,8,0,0">
+            <ToggleSwitch IsChecked="{Binding Wide}" OnContent="80 mm paper" OffContent="58 mm paper" Margin="0,0,24,0" />
+            <CheckBox Content="Cut the paper" IsChecked="{Binding CutPaper}" Margin="0,0,24,0" />
+            <CheckBox Content="Print every receipt automatically" IsChecked="{Binding AutoPrint}" />
+          </WrapPanel>
+          <Button Classes="quiet" Content="Print a test" Command="{Binding TestPrintCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+        </StackPanel>
+      </Border>
+
+      <!-- drawer -->
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="Cash drawer" />
+          <ComboBox ItemsSource="{Binding DrawerKinds}" SelectedItem="{Binding Drawer}">
+            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static s:Labels.Enum}}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <StackPanel IsVisible="{Binding ShowDrawerPort}">
+            <TextBlock Classes="label" Text="PORT" />
+            <ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding DrawerPort}" Width="160" HorizontalAlignment="Left" />
+          </StackPanel>
+          <Button Classes="quiet" Content="Open the drawer" Command="{Binding TestDrawerCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <!-- scanner -->
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="Barcode scanner" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="Only for scanners set to serial (COM) mode. Leave empty for normal USB scanners." />
+          <ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding ScannerPort}" Width="160" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <!-- cards -->
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="Card payments" />
+          <ComboBox ItemsSource="{Binding CardProviders}" SelectedItem="{Binding Card}">
+            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static s:Labels.Enum}}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <StackPanel IsVisible="{Binding ShowStripe}" Spacing="6">
+            <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="13"
+                       Text="Use a Stripe smart reader (Reader S700, BBPOS WisePOS E). Register the reader in your Stripe dashboard (Terminal → Readers), then load it here. The register needs internet to take cards this way." />
+            <TextBlock Classes="label" Text="STRIPE SECRET KEY" />
+            <TextBox Text="{Binding StripeKey}" PasswordChar="●" Watermark="{Binding StripeKeyHint}" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Classes="quiet" Content="Load my readers" Command="{Binding LoadReadersCommand}" />
+              <ComboBox ItemsSource="{Binding Readers}" SelectedItem="{Binding Reader}" Width="360">
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Display}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel IsVisible="{Binding ShowExternal}" Spacing="6">
+            <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="13"
+                       Text="Keep the card machine you already have — Square, Clover, a bank terminal, or Tap to Pay on a phone. JavonixPOS shows the amount; you run it on your machine and tap Approved. Works offline if your machine does." />
+            <TextBlock Classes="label" Text="WHAT DO YOU CALL IT?" />
+            <TextBox Text="{Binding ExternalName}" Watermark="Square reader" Width="260" HorizontalAlignment="Left" />
+            <CheckBox Content="Ask for the last 4 digits and approval code (prints on the receipt)" IsChecked="{Binding AskForLast4}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- screens -->
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="Screens" />
+          <CheckBox Content="Show the order to customers on a second screen" IsChecked="{Binding CustomerDisplay}" />
+          <CheckBox Content="Open full screen (touch registers)" IsChecked="{Binding Fullscreen}" />
+          <TextBlock Classes="muted" FontSize="12" Text="Screen changes apply the next time JavonixPOS starts." />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <Button Classes="primary" Content="Save" Command="{Binding SaveCommand}" HorizontalAlignment="Left" Padding="40,12" Margin="0,0,0,40" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

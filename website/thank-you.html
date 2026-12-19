@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thank you — JavonixPOS</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top scrolled"><div class="wrap"><a class="brand" href="./"><img src="assets/favicon.png" alt=""> JavonixPOS</a></div></header>
+<main class="ty">
+  <div class="wrap">
+    <p class="eyebrow" style="color:#E8A33D">Payment received</p>
+    <h1 style="margin-top:14px" id="title">Thank you!</h1>
+    <p class="lede" style="margin:18px auto 0" id="status">Getting your license key ready…</p>
+    <div class="key" id="key" hidden></div>
+    <ol id="next" hidden>
+      <li>Open JavonixPOS on each register.</li>
+      <li>Go to <b>Back office → License</b> (or the license screen if your trial ended).</li>
+      <li>Paste the key and press <b>Activate</b>. Your items, sales and settings stay right where they are.</li>
+    </ol>
+    <p class="muted" style="margin-top:28px">We also emailed the key to you. Questions? <a href="mailto:support@javonixone.com">support@javonixone.com</a></p>
+  </div>
+</main>
+<script>
+  const API = "https://api.javonixone.com";
+  const id = new URLSearchParams(location.search).get("session_id");
+  let tries = 0;
+  async function poll() {
+    if (!id) { document.getElementById("status").textContent = "Your key is on its way to your inbox."; return; }
+    try {
+      const r = await fetch(`${API}/api/pos/checkout/status?session_id=${encodeURIComponent(id)}`);
+      const d = await r.json();
+      if (d.ready && d.licenseKey) {
+        document.getElementById("status").textContent = `Your license covers ${d.registers ?? ""} register(s). Here's your key:`;
+        const k = document.getElementById("key"); k.textContent = d.licenseKey; k.hidden = false;
+        document.getElementById("next").hidden = false;
+        return;
+      }
+    } catch { }
+    if (++tries < 20) setTimeout(poll, 2500);
+    else document.getElementById("status").textContent = "It's taking a moment — your key will arrive by email within a few minutes.";
+  }
+  poll();
+</script>
+</body>
+</html>

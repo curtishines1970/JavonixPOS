@@ -1,0 +1,185 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.TaxReportView">
+  <ScrollViewer>
+    <StackPanel Margin="36,28" Spacing="20" MaxWidth="1100" HorizontalAlignment="Left">
+
+      <StackPanel Spacing="4">
+        <TextBlock Classes="eyebrow" Text="SALES TAX REPORT" />
+        <TextBlock Classes="display" Text="{Binding PeriodText}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="Everything you need for your sales tax return — taxable and tax-free sales, and the tax you collected at each rate." />
+      </StackPanel>
+
+      <!-- period -->
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <WrapPanel>
+            <Button Classes="chip" Margin="0,0,8,8" Content="Last quarter" Command="{Binding SetPresetCommand}" CommandParameter="lastQuarter" />
+            <Button Classes="chip" Margin="0,0,8,8" Content="This quarter" Command="{Binding SetPresetCommand}" CommandParameter="thisQuarter" />
+            <Button Classes="chip" Margin="0,0,8,8" Content="Last month" Command="{Binding SetPresetCommand}" CommandParameter="lastMonth" />
+            <Button Classes="chip" Margin="0,0,8,8" Content="This month" Command="{Binding SetPresetCommand}" CommandParameter="thisMonth" />
+            <Button Classes="chip" Margin="0,0,8,8" Content="Last year" Command="{Binding SetPresetCommand}" CommandParameter="lastYear" />
+            <Button Classes="chip" Margin="0,0,8,8" Content="This year" Command="{Binding SetPresetCommand}" CommandParameter="thisYear" />
+            <Button Classes="chip" Margin="0,0,8,8" Content="Pick dates…" Command="{Binding SetPresetCommand}" CommandParameter="custom" />
+          </WrapPanel>
+          <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsCustom}">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="label" Text="FROM" />
+              <CalendarDatePicker SelectedDate="{Binding FromDate}" Width="180" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="label" Text="TO (INCLUDING)" />
+              <CalendarDatePicker SelectedDate="{Binding ToDate}" Width="180" />
+            </StackPanel>
+            <Button Classes="primary" Content="Show report" Command="{Binding RunCommand}" VerticalAlignment="Bottom" IsEnabled="{Binding !Busy}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasReport}">
+            <Button Classes="primary" Command="{Binding OpenPrintableCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{x:Static s:Icons.Printer}" Foreground="{DynamicResource OnBrandBrush}" />
+                <TextBlock Text="Print or save as PDF" Foreground="{DynamicResource OnBrandBrush}" FontWeight="Bold" />
+              </StackPanel>
+            </Button>
+            <Button Classes="quiet" Content="Export to Excel (CSV)" Command="{Binding ExportCommand}" />
+            <Button Classes="quiet" Content="Print on receipt printer" Command="{Binding PrintReceiptCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding ScopeNote}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
+                 IsVisible="{Binding ScopeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <!-- headline numbers -->
+      <UniformGrid Columns="4" IsVisible="{Binding HasReport}">
+        <Border Classes="card" Margin="0,0,16,0">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="muted" Text="Net sales (before tax)" FontWeight="SemiBold" />
+            <TextBlock FontSize="26" FontWeight="ExtraBold" Text="{Binding Report.NetSales, StringFormat='{}{0:C}'}" />
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding Report.SaleCount, StringFormat='{}{0} sales'}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="0,0,16,0">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="muted" Text="Taxable sales" FontWeight="SemiBold" />
+            <TextBlock FontSize="26" FontWeight="ExtraBold" Text="{Binding Report.TaxableSales, StringFormat='{}{0:C}'}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="0,0,16,0">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="muted" Text="Non-taxable sales" FontWeight="SemiBold" />
+            <TextBlock FontSize="26" FontWeight="ExtraBold" Text="{Binding Report.NonTaxableSales, StringFormat='{}{0:C}'}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Background="{DynamicResource BrandGradientBrush}" BorderThickness="0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Sales tax collected" FontWeight="SemiBold" Foreground="{DynamicResource OnBrandBrush}" Opacity="0.85" />
+            <TextBlock FontSize="26" FontWeight="ExtraBold" Foreground="{DynamicResource OnBrandBrush}" Text="{Binding Report.TaxCollected, StringFormat='{}{0:C}'}" />
+            <TextBlock FontSize="12" Foreground="{DynamicResource OnBrandBrush}" Opacity="0.8" Text="The amount to send your state" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <!-- summary + by rate -->
+      <Grid ColumnDefinitions="*,20,*" IsVisible="{Binding HasReport}">
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="Summary" />
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Gross sales" /><TextBlock Grid.Column="1" Text="{Binding Report.GrossSales, StringFormat='{}{0:C}'}" /></Grid>
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Discounts" /><TextBlock Grid.Column="1" Text="{Binding Report.Discounts, StringFormat='−{0:C}'}" /></Grid>
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Net sales (before tax)" FontWeight="Bold" /><TextBlock Grid.Column="1" FontWeight="Bold" Text="{Binding Report.NetSales, StringFormat='{}{0:C}'}" /></Grid>
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Sales tax collected" /><TextBlock Grid.Column="1" Text="{Binding Report.TaxCollected, StringFormat='{}{0:C}'}" /></Grid>
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Tips (not taxed)" /><TextBlock Grid.Column="1" Text="{Binding Report.Tips, StringFormat='{}{0:C}'}" /></Grid>
+            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,4" />
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Total collected" FontWeight="ExtraBold" /><TextBlock Grid.Column="1" FontWeight="ExtraBold" Text="{Binding Report.TotalCollected, StringFormat='{}{0:C}'}" /></Grid>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="Tax by rate" />
+            <Grid ColumnDefinitions="*,90,110" Opacity="0.7">
+              <TextBlock Classes="label" Text="RATE" /><TextBlock Grid.Column="1" Classes="label" Text="SALES" HorizontalAlignment="Right" /><TextBlock Grid.Column="2" Classes="label" Text="TAX" HorizontalAlignment="Right" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding ByRate}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,90,110" Margin="0,4">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Classes="muted" FontSize="12" Text="{Binding RatePercent, StringFormat='{}{0:0.###}%'}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Sales, StringFormat='{}{0:C}'}" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="2" Text="{Binding Tax, StringFormat='{}{0:C}'}" HorizontalAlignment="Right" FontWeight="Bold" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- by authority (stacked rates) -->
+      <Border Classes="card" IsVisible="{Binding HasAuthority}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Tax by rate you file" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="If you report state, county and city tax on separate lines, use these." />
+          <ItemsControl ItemsSource="{Binding ByAuthority}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="*,100,140,120" Margin="0,4">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Classes="muted" Text="{Binding RatePercent, StringFormat='{}{0:0.###}%'}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="2" Text="{Binding TaxableSales, StringFormat='{}{0:C}'}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="3" Text="{Binding Tax, StringFormat='{}{0:C}'}" HorizontalAlignment="Right" FontWeight="Bold" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- by month -->
+      <Border Classes="card" IsVisible="{Binding HasReport}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="By month" />
+          <Grid ColumnDefinitions="*,70,130,130,130,120" Opacity="0.7">
+            <TextBlock Classes="label" Text="MONTH" />
+            <TextBlock Grid.Column="1" Classes="label" Text="SALES" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="2" Classes="label" Text="NET SALES" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="3" Classes="label" Text="TAXABLE" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="4" Classes="label" Text="NON-TAXABLE" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="5" Classes="label" Text="TAX" HorizontalAlignment="Right" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding ByMonth}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="*,70,130,130,130,120" Margin="0,4">
+                  <TextBlock Text="{Binding Month}" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding Sales}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="2" Text="{Binding NetSales, StringFormat='{}{0:C}'}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="3" Text="{Binding TaxableSales, StringFormat='{}{0:C}'}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="4" Text="{Binding NonTaxableSales, StringFormat='{}{0:C}'}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="5" Text="{Binding Tax, StringFormat='{}{0:C}'}" HorizontalAlignment="Right" FontWeight="Bold" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Notes}" IsVisible="{Binding HasNotes}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+              <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                 Text="Only completed sales are counted; refunded and voided sales are left out. JavonixPOS charges the rates you set up in Taxes — check your filing with your state tax office or accountant." />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

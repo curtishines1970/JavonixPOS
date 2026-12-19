@@ -1,0 +1,596 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:JavonixPOS.App.Views"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.SellView">
+  <UserControl.Styles>
+    <!-- rows in the dark ticket -->
+    <Style Selector="Button.line">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="10,10" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.line:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChromeRaisedBrush}" />
+    </Style>
+    <Style Selector="Button.step">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Background" Value="{DynamicResource ChromeRaisedBrush}" />
+    </Style>
+    <Style Selector="Button.step:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChromeHoverBrush}" />
+    </Style>
+    <Style Selector="Button.step PathIcon">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+    </Style>
+    <!-- light rows inside sheets -->
+    <Style Selector="Button.row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="TextBlock.sheetTitle">
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="ExtraBold" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="96,*,470">
+
+    <!-- ============================== RAIL ============================== -->
+    <Border Background="{DynamicResource ChromeBrush}">
+      <Grid RowDefinitions="Auto,*,Auto" Margin="0,18">
+        <StackPanel Spacing="10">
+          <Border Width="56" Height="56" CornerRadius="16" Background="#FFFFFF" HorizontalAlignment="Center" ClipToBounds="True"
+                  BoxShadow="0 8 20 -8 #80000000">
+            <Grid>
+              <Image Source="{Binding Shell.Logo}" Stretch="Uniform" Margin="7" />
+              <TextBlock Text="J" FontSize="26" FontWeight="ExtraBold" Foreground="{DynamicResource BrandBrush}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsVisible="{Binding Shell.Logo, Converter={x:Static ObjectConverters.IsNull}}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="10" VerticalAlignment="Center">
+          <Button Classes="rail on" ToolTip.Tip="Register">
+            <PathIcon Data="{x:Static s:Icons.Cart}" />
+          </Button>
+          <Button Classes="rail" Command="{Binding OpenHeldCommand}" ToolTip.Tip="Held orders">
+            <Grid>
+              <PathIcon Data="{x:Static s:Icons.Hold}" />
+              <Border Background="{DynamicResource AccentBrush}" CornerRadius="9" MinWidth="18" Height="18" Padding="5,0"
+                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-10,-14,0" IsVisible="{Binding !NoHeld}">
+                <TextBlock Text="{Binding Held.Count}" FontSize="10" FontWeight="ExtraBold" Foreground="#15171C" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+            </Grid>
+          </Button>
+          <Button Classes="rail" Command="{Binding ReprintLastCommand}" ToolTip.Tip="Reprint last receipt">
+            <PathIcon Data="{x:Static s:Icons.Receipt}" />
+          </Button>
+          <Button Classes="rail" Command="{Binding NoSaleCommand}" ToolTip.Tip="Open drawer (no sale)">
+            <PathIcon Data="{x:Static s:Icons.Drawer}" />
+          </Button>
+          <Button Classes="rail" Command="{Binding BackOfficeCommand}" ToolTip.Tip="Back office">
+            <PathIcon Data="{x:Static s:Icons.Dashboard}" />
+          </Button>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Spacing="12">
+          <Button Classes="rail" Command="{Binding HelpCommand}" ToolTip.Tip="Help &amp; documentation">
+            <PathIcon Data="{x:Static s:Icons.Help}" />
+          </Button>
+          <TextBlock Text="{Binding Shell.Clock}" Classes="chromeMuted" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" />
+          <Button Classes="rail" Command="{Binding SignOutCommand}" ToolTip.Tip="Sign out">
+            <PathIcon Data="{x:Static s:Icons.Logout}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ============================== CATALOG ============================== -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Background="{DynamicResource CanvasBrush}">
+      <!-- header -->
+      <Grid ColumnDefinitions="*,Auto" Margin="28,22,28,0">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="eyebrow" Text="{Binding Shell.StoreName}" />
+          <TextBlock FontSize="26" FontWeight="ExtraBold">
+            <Run Text="{Binding StationName}" /><Run Text=" · " Foreground="{DynamicResource MutedBrush}" /><Run Text="{Binding CashierName}" Foreground="{DynamicResource MutedBrush}" FontWeight="SemiBold" />
+          </TextBlock>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Classes="pill" Background="{DynamicResource AccentSoftBrush}" BorderThickness="0"
+                  IsVisible="{Binding Shell.LicenseBanner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{x:Static s:Icons.Sparkle}" Width="14" Height="14" Foreground="{DynamicResource InkBrush}" />
+              <TextBlock Text="{Binding Shell.LicenseBanner}" FontWeight="Bold" FontSize="12" />
+            </StackPanel>
+          </Border>
+          <Border Classes="pill" IsVisible="{Binding Shell.ShowSync}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse Width="8" Height="8" Fill="{Binding Shell.SyncBrush}" />
+              <TextBlock Text="{Binding Shell.SyncText}" FontWeight="SemiBold" FontSize="12" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <!-- search + categories -->
+      <StackPanel Grid.Row="1" Margin="28,18,28,16" Spacing="14">
+        <TextBox x:Name="Search" Text="{Binding SearchText}" Watermark="Search items, or scan a barcode" FontSize="16" MinHeight="52"
+                 CornerRadius="14" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+          <TextBox.InnerLeftContent>
+            <PathIcon Data="{x:Static s:Icons.Search}" Margin="16,0,4,0" Foreground="{DynamicResource MutedBrush}" />
+          </TextBox.InnerLeftContent>
+          <TextBox.InnerRightContent>
+            <PathIcon Data="{x:Static s:Icons.Barcode}" Margin="4,0,16,0" Foreground="{DynamicResource MutedBrush}" />
+          </TextBox.InnerRightContent>
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding SearchEnterCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Categories}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Classes="chip" Classes.on="{Binding IsSelected}"
+                        Command="{Binding $parent[UserControl].DataContext.SelectCategoryCommand}" CommandParameter="{Binding}">
+                  <StackPanel Orientation="Horizontal" Spacing="9">
+                    <Ellipse Width="10" Height="10" Fill="{Binding Brush}" />
+                    <TextBlock Text="{Binding Name}" Foreground="{Binding $parent[Button].Foreground}" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+
+      <!-- product buttons -->
+      <ScrollViewer Grid.Row="2" Padding="28,4,16,28">
+        <ItemsControl ItemsSource="{Binding Tiles}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Classes="tile" Width="{Binding Size}" Height="{Binding Size}" Background="{Binding Face}"
+                      Command="{Binding $parent[UserControl].DataContext.AddTileCommand}" CommandParameter="{Binding}">
+                <Grid RowDefinitions="*,Auto">
+                  <!-- soft highlight across the top of the face -->
+                  <Border Grid.RowSpan="2" CornerRadius="16" IsHitTestVisible="False">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Color="#26FFFFFF" Offset="0" />
+                        <GradientStop Color="#00FFFFFF" Offset="0.55" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <TextBlock Text="{Binding Name}" Margin="14,14,14,0" TextWrapping="Wrap" FontWeight="ExtraBold" FontSize="15"
+                             MaxLines="3" TextTrimming="CharacterEllipsis" Foreground="{Binding Text}" />
+                  <Border IsVisible="{Binding IsAgeRestricted}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                          Background="#E6FFFFFF" CornerRadius="6" Padding="6,2" Margin="0,10,10,0">
+                    <TextBlock Text="{Binding AgeBadge}" FontSize="11" FontWeight="ExtraBold" Foreground="#15171C" />
+                  </Border>
+                  <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="14,0,12,12">
+                    <TextBlock Text="{Binding Price}" FontSize="16" FontWeight="ExtraBold" Foreground="{Binding Text}" VerticalAlignment="Bottom" />
+                    <Border Grid.Column="1" IsVisible="{Binding HasStock}" Background="#33000000" CornerRadius="8" Padding="7,3" VerticalAlignment="Bottom">
+                      <TextBlock Text="{Binding Stock}" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF" />
+                    </Border>
+                  </Grid>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- ============================== TICKET ============================== -->
+    <Border Grid.Column="2" Background="{DynamicResource ChromeBrush}">
+      <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" Margin="20,22,20,20">
+
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Current order" Classes="onChrome" FontSize="22" FontWeight="ExtraBold" />
+          <Border Grid.Column="1" Background="{DynamicResource ChromeRaisedBrush}" CornerRadius="999" Padding="12,5" VerticalAlignment="Center">
+            <TextBlock Text="{Binding ItemCountText}" Classes="chromeMuted" FontSize="12" FontWeight="Bold" />
+          </Border>
+        </Grid>
+
+        <!-- customer -->
+        <StackPanel Grid.Row="1" Margin="0,16,0,8" Spacing="8">
+        <Button Classes="chrome" Command="{Binding OpenCustomerCommand}" HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Stretch" Padding="14,10" CornerRadius="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource ChromeHoverBrush}">
+              <PathIcon Data="{x:Static s:Icons.Account}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding CustomerText}" Classes="onChrome" FontWeight="Bold" />
+              <TextBlock Text="{Binding PointsText}" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="SemiBold" IsVisible="{Binding HasCustomer}" />
+              <TextBlock Text="Rewards, receipts by name" Classes="chromeMuted" FontSize="12" IsVisible="{Binding !HasCustomer}" />
+            </StackPanel>
+            <PathIcon Grid.Column="2" Data="{x:Static s:Icons.Chevron}" Width="16" Height="16" Foreground="{DynamicResource ChromeMutedBrush}" />
+          </Grid>
+        </Button>
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasCustomer}">
+          <CheckBox IsChecked="{Binding RedeemReward}" IsVisible="{Binding CanRedeem}" Foreground="{DynamicResource OnChromeBrush}">
+            <TextBlock Text="{Binding RedeemText}" Classes="onChrome" FontWeight="SemiBold" />
+          </CheckBox>
+          <Button Grid.Column="1" Classes="link" Content="Remove customer" Foreground="{DynamicResource ChromeMutedBrush}" Command="{Binding RemoveCustomerCommand}" />
+        </Grid>
+        </StackPanel>
+
+        <!-- lines -->
+        <Grid Grid.Row="2">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" IsVisible="{Binding !HasCart}">
+            <Border Width="72" Height="72" CornerRadius="36" Background="{DynamicResource ChromeRaisedBrush}" HorizontalAlignment="Center">
+              <PathIcon Data="{x:Static s:Icons.Cart}" Width="30" Height="30" Foreground="{DynamicResource ChromeMutedBrush}" />
+            </Border>
+            <TextBlock Text="Ready for the next customer" Classes="onChrome" FontWeight="Bold" HorizontalAlignment="Center" />
+            <TextBlock Text="Tap an item or scan a barcode." Classes="chromeMuted" HorizontalAlignment="Center" />
+          </StackPanel>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Cart}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,2">
+                    <Button Classes="line" Command="{Binding $parent[UserControl].DataContext.EditLineCommand}" CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="3">
+                          <TextBlock TextWrapping="Wrap" FontWeight="Bold" Classes="onChrome">
+                            <Run Text="{Binding QuantityText}" Foreground="{DynamicResource AccentBrush}" />
+                            <Run Text="{Binding Name}" />
+                          </TextBlock>
+                          <TextBlock Text="{Binding ModifiersText}" Classes="chromeMuted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding HasModifiers}" />
+                          <TextBlock Text="{Binding DiscountText}" Foreground="{DynamicResource ChromeSuccessBrush}" FontSize="12" FontWeight="SemiBold" IsVisible="{Binding HasDiscount}" />
+                          <TextBlock Text="{Binding Note}" Classes="chromeMuted" FontStyle="Italic" FontSize="12" IsVisible="{Binding HasNote}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding GrossText}" Classes="onChrome" FontWeight="ExtraBold" Margin="10,0,0,0" />
+                      </Grid>
+                    </Button>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="4,0,0,0">
+                      <Button Classes="step" Command="{Binding $parent[UserControl].DataContext.DecreaseCommand}" CommandParameter="{Binding}">
+                        <PathIcon Data="{x:Static s:Icons.Minus}" />
+                      </Button>
+                      <Button Classes="step" Command="{Binding $parent[UserControl].DataContext.IncreaseCommand}" CommandParameter="{Binding}">
+                        <PathIcon Data="{x:Static s:Icons.Plus}" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- promo code -->
+        <StackPanel Grid.Row="3" Spacing="6" Margin="0,12,0,0">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox Classes="onChrome" Text="{Binding PromoCode}" Watermark="Promo code" MinHeight="44">
+              <TextBox.InnerLeftContent>
+                <PathIcon Data="{x:Static s:Icons.Ticket}" Margin="12,0,2,0" Foreground="{DynamicResource ChromeMutedBrush}" />
+              </TextBox.InnerLeftContent>
+              <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding ApplyPromoCommand}" /></TextBox.KeyBindings>
+            </TextBox>
+            <Button Grid.Column="1" Classes="chrome" Content="Apply" Margin="8,0,0,0" MinHeight="44" Command="{Binding ApplyPromoCommand}" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding PromoMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding PromoMessage}" FontSize="12" Classes="chromeMuted" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="link" Content="Remove code" FontSize="12" Foreground="{DynamicResource ChromeMutedBrush}" Command="{Binding RemovePromoCommand}" />
+          </Grid>
+        </StackPanel>
+
+        <!-- totals -->
+        <Border Grid.Row="4" Background="{DynamicResource ChromeRaisedBrush}" CornerRadius="16" Padding="18,14" Margin="0,12,0,12">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Subtotal" Classes="chromeMuted" /><TextBlock Grid.Column="1" Classes="onChrome" Text="{Binding Subtotal, StringFormat='{}{0:C}'}" /></Grid>
+            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasDiscounts}">
+              <TextBlock Text="Savings" Foreground="{DynamicResource ChromeSuccessBrush}" />
+              <TextBlock Grid.Column="1" Text="{Binding DiscountTotal, StringFormat='−{0:C}'}" Foreground="{DynamicResource ChromeSuccessBrush}" FontWeight="Bold" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Tax" Classes="chromeMuted" /><TextBlock Grid.Column="1" Classes="onChrome" Text="{Binding TaxTotal, StringFormat='{}{0:C}'}" /></Grid>
+            <Border Height="1" Background="{DynamicResource ChromeLineBrush}" Margin="0,8" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Total" Classes="onChrome" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat='{}{0:C}'}" Classes="onChrome" FontSize="34" FontWeight="ExtraBold" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- actions -->
+        <StackPanel Grid.Row="5" Spacing="10">
+          <UniformGrid Columns="3">
+            <Button Classes="chrome" Command="{Binding HoldCommand}" Margin="0,0,5,0" HorizontalAlignment="Stretch">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{x:Static s:Icons.Hold}" /><TextBlock Text="Hold" Classes="onChrome" FontWeight="Bold" /></StackPanel>
+            </Button>
+            <Button Classes="chrome" Command="{Binding OpenDiscountCommand}" Margin="5,0" HorizontalAlignment="Stretch">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{x:Static s:Icons.Percent}" /><TextBlock Text="Discount" Classes="onChrome" FontWeight="Bold" /></StackPanel>
+            </Button>
+            <Button Classes="chrome" Command="{Binding ClearCommand}" Margin="5,0,0,0" HorizontalAlignment="Stretch">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{x:Static s:Icons.Trash}" /><TextBlock Text="Clear" Classes="onChrome" FontWeight="Bold" /></StackPanel>
+            </Button>
+          </UniformGrid>
+          <Button Classes="primary" Command="{Binding ChargeCommand}" IsEnabled="{Binding HasCart}"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinHeight="72" Padding="24,0" CornerRadius="18">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <PathIcon Data="{x:Static s:Icons.Contactless}" Width="24" Height="24" Foreground="{Binding $parent[Button].Foreground}" />
+                <TextBlock Text="Charge" FontSize="21" FontWeight="ExtraBold" Foreground="{Binding $parent[Button].Foreground}" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat='{}{0:C}'}" FontSize="21" FontWeight="ExtraBold"
+                         VerticalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+            </Grid>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ============================== OVERLAYS ============================== -->
+
+    <!-- age check -->
+    <Border Grid.ColumnSpan="3" Classes="scrim" IsVisible="{Binding IsAgeCheckOpen}">
+      <Border Classes="sheet" Width="500">
+        <StackPanel Spacing="16">
+          <Border Classes="iconBadge" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Left" Width="56" Height="56">
+            <PathIcon Data="{x:Static s:Icons.IdCard}" Width="28" Height="28" Foreground="{DynamicResource InkBrush}" />
+          </Border>
+          <TextBlock Classes="sheetTitle" Text="Check ID" />
+          <TextBlock Text="{Binding AgeCheckText}" TextWrapping="Wrap" FontSize="16" Classes="muted" />
+          <Grid ColumnDefinitions="*,12,*" Margin="0,8,0,0">
+            <Button Classes="quiet" Content="Can't sell" Command="{Binding AgeDeniedCommand}" HorizontalAlignment="Stretch" MinHeight="54" />
+            <Button Grid.Column="2" Classes="primary" Content="ID checked" Command="{Binding AgeConfirmedCommand}" HorizontalAlignment="Stretch" MinHeight="54" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- open price -->
+    <Border Grid.ColumnSpan="3" Classes="scrim" IsVisible="{Binding IsPriceOpen}">
+      <Border Classes="sheet" Width="400">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="eyebrow" Text="ENTER PRICE" />
+          <TextBlock Classes="sheetTitle" Text="{Binding PriceFor}" />
+          <Border Background="{DynamicResource SunkenBrush}" CornerRadius="16" Padding="20,12" Margin="0,4">
+            <TextBlock Text="{Binding PriceDisplay}" FontSize="44" FontWeight="ExtraBold" HorizontalAlignment="Right" />
+          </Border>
+          <UniformGrid Columns="3" Margin="-5,0">
+            <Button Classes="key" Content="1" Command="{Binding PriceKeyCommand}" CommandParameter="1" />
+            <Button Classes="key" Content="2" Command="{Binding PriceKeyCommand}" CommandParameter="2" />
+            <Button Classes="key" Content="3" Command="{Binding PriceKeyCommand}" CommandParameter="3" />
+            <Button Classes="key" Content="4" Command="{Binding PriceKeyCommand}" CommandParameter="4" />
+            <Button Classes="key" Content="5" Command="{Binding PriceKeyCommand}" CommandParameter="5" />
+            <Button Classes="key" Content="6" Command="{Binding PriceKeyCommand}" CommandParameter="6" />
+            <Button Classes="key" Content="7" Command="{Binding PriceKeyCommand}" CommandParameter="7" />
+            <Button Classes="key" Content="8" Command="{Binding PriceKeyCommand}" CommandParameter="8" />
+            <Button Classes="key" Content="9" Command="{Binding PriceKeyCommand}" CommandParameter="9" />
+            <Button Classes="key" Content="C" FontSize="18" Command="{Binding PriceKeyCommand}" CommandParameter="clear" />
+            <Button Classes="key" Content="0" Command="{Binding PriceKeyCommand}" CommandParameter="0" />
+            <Button Classes="key" Command="{Binding PriceKeyCommand}" CommandParameter="back"><PathIcon Data="{x:Static s:Icons.Backspace}" Width="24" Height="24" /></Button>
+          </UniformGrid>
+          <Grid ColumnDefinitions="*,12,*">
+            <Button Classes="quiet" Content="Cancel" Command="{Binding PriceCancelCommand}" HorizontalAlignment="Stretch" MinHeight="54" />
+            <Button Grid.Column="2" Classes="primary" Content="Add to order" Command="{Binding PriceOkCommand}" HorizontalAlignment="Stretch" MinHeight="54" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- modifiers -->
+    <Border Grid.ColumnSpan="3" Classes="scrim" IsVisible="{Binding IsModifiersOpen}">
+      <Border Classes="sheet" Width="580">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="eyebrow" Text="ADD-ONS" />
+          <TextBlock Classes="sheetTitle" Text="{Binding ModifiersFor}" />
+          <ItemsControl ItemsSource="{Binding ModifierChoices}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <ToggleButton IsChecked="{Binding IsSelected}" Margin="0,0,10,10" MinHeight="58"
+                              HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="18,10" CornerRadius="14" FontWeight="Bold">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <PathIcon Data="{x:Static s:Icons.Plus}" Width="14" Height="14" />
+                    <TextBlock Text="{Binding Display}" />
+                  </StackPanel>
+                </ToggleButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,12,*">
+            <Button Classes="quiet" Content="Cancel" Command="{Binding ModifiersCancelCommand}" HorizontalAlignment="Stretch" MinHeight="54" />
+            <Button Grid.Column="2" Classes="primary" Content="Add to order" Command="{Binding ModifiersOkCommand}" HorizontalAlignment="Stretch" MinHeight="54" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- customer -->
+    <Border Grid.ColumnSpan="3" Classes="scrim" IsVisible="{Binding IsCustomerOpen}">
+      <Border Classes="sheet" Width="600">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="iconBadge"><PathIcon Data="{x:Static s:Icons.Star}" /></Border>
+            <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
+              <TextBlock Classes="sheetTitle" Text="Rewards customer" />
+              <TextBlock Classes="muted" Text="Find someone by phone or name, or sign them up." />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="quiet" Command="{Binding CloseCustomerCommand}" Width="46" Padding="0"><PathIcon Data="{x:Static s:Icons.Close}" /></Button>
+          </Grid>
+          <TextBox Text="{Binding CustomerSearch}" Watermark="Phone number or name" FontSize="18" MinHeight="54" Margin="0,8,0,0">
+            <TextBox.InnerLeftContent><PathIcon Data="{x:Static s:Icons.Search}" Margin="16,0,4,0" Foreground="{DynamicResource MutedBrush}" /></TextBox.InnerLeftContent>
+          </TextBox>
+          <ListBox Classes="rows" ItemsSource="{Binding CustomerResults}" MaxHeight="260">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Button Classes="row" Command="{Binding $parent[UserControl].DataContext.PickCustomerCommand}" CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource BrandSoftBrush}">
+                      <PathIcon Data="{x:Static s:Icons.Account}" Foreground="{DynamicResource BrandBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                      <TextBlock Text="{Binding Phone}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Classes="pill" Background="{DynamicResource AccentSoftBrush}" BorderThickness="0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Points, StringFormat='{}{0} pts'}" FontWeight="Bold" FontSize="12" />
+                    </Border>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Border Background="{DynamicResource SunkenBrush}" CornerRadius="16" Padding="16" Margin="0,6,0,0">
+            <StackPanel Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{x:Static s:Icons.AccountPlus}" Foreground="{DynamicResource BrandBrush}" />
+                <TextBlock Text="New rewards member" FontWeight="Bold" />
+              </StackPanel>
+              <Grid ColumnDefinitions="*,10,*,10,Auto">
+                <TextBox Text="{Binding NewCustomerName}" Watermark="Name" />
+                <TextBox Grid.Column="2" Text="{Binding NewCustomerPhone}" Watermark="Phone" />
+                <Button Grid.Column="4" Classes="primary" Content="Add" Command="{Binding AddCustomerCommand}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- order discount -->
+    <Border Grid.ColumnSpan="3" Classes="scrim" IsVisible="{Binding IsDiscountOpen}">
+      <Border Classes="sheet" Width="480">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="iconBadge"><PathIcon Data="{x:Static s:Icons.Percent}" /></Border>
+            <TextBlock Grid.Column="1" Classes="sheetTitle" Text="Discount the whole order" Margin="14,0,0,0" />
+          </Grid>
+          <UniformGrid Columns="3" Margin="-5,0">
+            <Button Classes="key" Content="5%" Command="{Binding OrderDiscountCommand}" CommandParameter="5" />
+            <Button Classes="key" Content="10%" Command="{Binding OrderDiscountCommand}" CommandParameter="10" />
+            <Button Classes="key" Content="15%" Command="{Binding OrderDiscountCommand}" CommandParameter="15" />
+            <Button Classes="key" Content="20%" Command="{Binding OrderDiscountCommand}" CommandParameter="20" />
+            <Button Classes="key" Content="25%" Command="{Binding OrderDiscountCommand}" CommandParameter="25" />
+            <Button Classes="key" Content="50%" Command="{Binding OrderDiscountCommand}" CommandParameter="50" />
+          </UniformGrid>
+          <Grid ColumnDefinitions="*,12,*">
+            <Button Classes="danger" Content="Remove discount" Command="{Binding OrderDiscountCommand}" CommandParameter="0" HorizontalAlignment="Stretch" MinHeight="52" />
+            <Button Grid.Column="2" Classes="quiet" Content="Close" Command="{Binding CloseDiscountCommand}" HorizontalAlignment="Stretch" MinHeight="52" />
+          </Grid>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="To discount a single item, tap it in the order." />
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- line editor -->
+    <Border Grid.ColumnSpan="3" Classes="scrim" IsVisible="{Binding IsLineEditorOpen}">
+      <Border Classes="sheet" Width="520" DataContext="{Binding SelectedLine}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="eyebrow" Text="EDIT ITEM" />
+          <TextBlock Classes="sheetTitle" Text="{Binding Name}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding UnitText}" />
+          <TextBlock Classes="label" Text="QUANTITY" />
+          <NumericUpDown Value="{Binding Quantity}" Minimum="0.01" Maximum="9999" Increment="1" FormatString="0.##" Width="200" HorizontalAlignment="Left" />
+          <TextBlock Classes="label" Text="DISCOUNT ON THIS ITEM (MANAGER)" />
+          <UniformGrid Columns="5">
+            <Button Classes="quiet" Content="None" Margin="0,0,6,0" Command="{Binding $parent[UserControl].DataContext.LineDiscountCommand}" CommandParameter="0" />
+            <Button Classes="quiet" Content="10%" Margin="0,0,6,0" Command="{Binding $parent[UserControl].DataContext.LineDiscountCommand}" CommandParameter="10" />
+            <Button Classes="quiet" Content="20%" Margin="0,0,6,0" Command="{Binding $parent[UserControl].DataContext.LineDiscountCommand}" CommandParameter="20" />
+            <Button Classes="quiet" Content="50%" Margin="0,0,6,0" Command="{Binding $parent[UserControl].DataContext.LineDiscountCommand}" CommandParameter="50" />
+            <Button Classes="quiet" Content="Free" Command="{Binding $parent[UserControl].DataContext.LineDiscountCommand}" CommandParameter="100" />
+          </UniformGrid>
+          <TextBlock Classes="label" Text="NOTE (KITCHEN / RECEIPT)" />
+          <TextBox Text="{Binding Note}" Watermark="No onions, extra napkins…">
+            <TextBox.InnerLeftContent><PathIcon Data="{x:Static s:Icons.Note}" Margin="14,0,2,0" Foreground="{DynamicResource MutedBrush}" /></TextBox.InnerLeftContent>
+          </TextBox>
+          <Grid ColumnDefinitions="*,12,*" Margin="0,12,0,0">
+            <Button Classes="danger" HorizontalAlignment="Stretch" MinHeight="52"
+                    Command="{Binding $parent[UserControl].DataContext.RemoveCommand}" CommandParameter="{Binding}">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{x:Static s:Icons.Trash}" Foreground="{DynamicResource DangerBrush}" /><TextBlock Text="Remove item" Foreground="{DynamicResource DangerBrush}" FontWeight="Bold" /></StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="primary" Content="Done" HorizontalAlignment="Stretch" MinHeight="52"
+                    Command="{Binding $parent[UserControl].DataContext.CloseLineEditorCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- held orders -->
+    <Border Grid.ColumnSpan="3" Classes="scrim" IsVisible="{Binding IsHeldOpen}">
+      <Border Classes="sheet" Width="560">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Classes="iconBadge"><PathIcon Data="{x:Static s:Icons.Hold}" /></Border>
+            <TextBlock Grid.Column="1" Classes="sheetTitle" Text="Held orders" Margin="14,0" />
+            <Button Grid.Column="2" Classes="quiet" Command="{Binding CloseHeldCommand}" Width="46" Padding="0"><PathIcon Data="{x:Static s:Icons.Close}" /></Button>
+          </Grid>
+          <TextBlock Classes="muted" Text="Nothing on hold. Tap Hold on an order to park it here." IsVisible="{Binding NoHeld}" Margin="0,8" />
+          <ScrollViewer MaxHeight="440">
+            <ItemsControl ItemsSource="{Binding Held}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Classes="row" Command="{Binding $parent[UserControl].DataContext.RecallCommand}" CommandParameter="{Binding}"
+                          BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Label}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="12" />
+                      </StackPanel>
+                      <PathIcon Grid.Column="1" Data="{x:Static s:Icons.Chevron}" Foreground="{DynamicResource MutedBrush}" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- tender -->
+    <Border Grid.ColumnSpan="3" Classes="scrim" IsVisible="{Binding Tender, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <ContentControl Content="{Binding Tender}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate>
+            <local:TenderView />
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Border>
+
+    <!-- done -->
+    <Border Grid.ColumnSpan="3" Classes="scrim" IsVisible="{Binding IsDoneOpen}">
+      <Border Classes="sheet" Width="480">
+        <StackPanel Spacing="14">
+          <Border Width="76" Height="76" CornerRadius="38" Background="{DynamicResource BrandGradientBrush}" HorizontalAlignment="Center"
+                  BoxShadow="0 14 30 -10 #66000000">
+            <PathIcon Data="{x:Static s:Icons.Check}" Width="38" Height="38" Foreground="{DynamicResource OnBrandBrush}" />
+          </Border>
+          <TextBlock Text="{Binding DoneTitle}" FontSize="44" FontWeight="ExtraBold" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding DoneDetail}" Classes="muted" HorizontalAlignment="Center" />
+          <Grid ColumnDefinitions="*,12,*" Margin="0,10,0,0">
+            <Button Classes="quiet" Command="{Binding PrintReceiptCommand}" HorizontalAlignment="Stretch" MinHeight="58">
+              <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{x:Static s:Icons.Printer}" /><TextBlock Text="Print receipt" FontWeight="Bold" /></StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="primary" Content="New sale" Command="{Binding NewSaleCommand}" HorizontalAlignment="Stretch" MinHeight="58" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

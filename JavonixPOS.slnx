@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/JavonixPOS.Core/JavonixPOS.Core.csproj" />
+    <Project Path="src/JavonixPOS.Infrastructure/JavonixPOS.Infrastructure.csproj" />
+    <Project Path="src/JavonixPOS.App/JavonixPOS.App.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/JavonixPOS.ReleaseTool/JavonixPOS.ReleaseTool.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/JavonixPOS.Tests/JavonixPOS.Tests.csproj" />
+  </Folder>
+</Solution>

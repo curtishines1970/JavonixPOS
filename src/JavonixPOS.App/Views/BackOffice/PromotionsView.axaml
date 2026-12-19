@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.PromotionsView">
+  <Grid ColumnDefinitions="400,*">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="28,24,12,24">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="h1" Text="Promotions" />
+        <Button Grid.Column="1" Classes="primary" Content="+ New promotion" Command="{Binding NewCommand}" />
+      </Grid>
+      <StackPanel Grid.Row="1" Margin="0,10,0,10" Spacing="8">
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="Automatic deals apply on their own. Code deals apply when the cashier types the code." />
+      </StackPanel>
+      <ListBox Grid.Row="2" Classes="rows" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Code, StringFormat='Code: {0}'}" Classes="muted" FontSize="12" IsVisible="{Binding Code, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="Automatic" Classes="muted" FontSize="12" IsVisible="{Binding Code, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding Uses, StringFormat='{}{0} used'}" Classes="muted" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+    <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0">
+      <Grid>
+        <TextBlock Classes="muted" Text="Pick a promotion, or create one." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasEdit}" />
+        <ScrollViewer IsVisible="{Binding HasEdit}">
+          <StackPanel Margin="32,24" Spacing="4" MaxWidth="640" HorizontalAlignment="Left">
+            <TextBlock Classes="label" Text="NAME (SHOWS ON THE TICKET)" />
+            <TextBox Text="{Binding Edit.Name}" Watermark="4th of July 10% off" />
+            <Grid ColumnDefinitions="*,16,*">
+              <StackPanel>
+                <TextBlock Classes="label" Text="TYPE" />
+                <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding EditType}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static s:Labels.Enum}}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="APPLIES TO" />
+                <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding EditScope}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static s:Labels.Enum}}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+            <StackPanel IsVisible="{Binding ShowCategory}">
+              <TextBlock Classes="label" Text="CATEGORY" />
+              <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding EditCategory}">
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding ShowProduct}">
+              <TextBlock Classes="label" Text="ITEM" />
+              <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding EditProduct}">
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding IsBuyGet}" Orientation="Horizontal" Spacing="10" Margin="0,12,0,0">
+              <TextBlock Text="Buy" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Edit.BuyQuantity}" Minimum="1" Maximum="99" FormatString="0" Width="110" />
+              <TextBlock Text="get" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Edit.GetQuantity}" Minimum="1" Maximum="99" FormatString="0" Width="110" />
+              <TextBlock Text="(the cheapest ones are discounted)" Classes="muted" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Classes="label" Text="{Binding ValueLabel}" />
+            <NumericUpDown Value="{Binding Edit.Value}" Minimum="0" Increment="1" FormatString="0.##" Width="180" HorizontalAlignment="Left" />
+            <TextBlock Classes="label" Text="PROMO CODE (LEAVE EMPTY TO APPLY AUTOMATICALLY)" />
+            <TextBox Text="{Binding Edit.Code}" Watermark="FREEDOM10" Width="240" HorizontalAlignment="Left" />
+            <Grid ColumnDefinitions="*,16,*">
+              <StackPanel>
+                <TextBlock Classes="label" Text="STARTS (OPTIONAL)" />
+                <DatePicker SelectedDate="{Binding StartDate}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="ENDS (OPTIONAL)" />
+                <DatePicker SelectedDate="{Binding EndDate}" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,16,*">
+              <StackPanel>
+                <TextBlock Classes="label" Text="MINIMUM PURCHASE" />
+                <NumericUpDown Value="{Binding Edit.MinimumSubtotal}" Minimum="0" FormatString="0.00" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="MAX USES (EMPTY = UNLIMITED)" />
+                <NumericUpDown Value="{Binding Edit.MaxUses}" Minimum="1" FormatString="0" />
+              </StackPanel>
+            </Grid>
+            <CheckBox Content="Active" IsChecked="{Binding Edit.IsActive}" Margin="0,12,0,0" />
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,24,0,40">
+              <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsNew}" />
+              <Button Grid.Column="2" Classes="primary" Content="Save" Command="{Binding SaveCommand}" Padding="40,12" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

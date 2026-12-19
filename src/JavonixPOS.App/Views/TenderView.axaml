@@ -1,0 +1,256 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.TenderView">
+  <UserControl.Styles>
+    <!-- payment method tiles -->
+    <Style Selector="Button.method">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="MinHeight" Value="76" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="0,0,10,0" />
+    </Style>
+    <Style Selector="Button.method.on">
+      <Setter Property="Background" Value="{DynamicResource BrandSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BrandBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource BrandBrush}" />
+    </Style>
+    <Style Selector="Button.method.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrandSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BrandBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource BrandBrush}" />
+    </Style>
+    <Style Selector="Button.method PathIcon">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="TextBlock.err">
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid>
+  <Border Classes="sheet" Width="900" Padding="0" ClipToBounds="True">
+    <Grid ColumnDefinitions="320,*">
+
+      <!-- ===== summary (dark) ===== -->
+      <Border Background="{DynamicResource ChromeBrush}" Padding="30">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <StackPanel Spacing="4">
+            <TextBlock Text="AMOUNT DUE" Classes="chromeMuted" FontSize="11" FontWeight="ExtraBold" />
+            <TextBlock Text="{Binding Remaining, StringFormat='{}{0:C}'}" Classes="onChrome" FontSize="48" FontWeight="ExtraBold" />
+            <TextBlock Classes="chromeMuted" FontSize="13">
+              <Run Text="Order total " /><Run Text="{Binding AmountDue, StringFormat='{}{0:C}'}" Foreground="{DynamicResource OnChromeBrush}" FontWeight="Bold" />
+            </TextBlock>
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Spacing="10" Margin="0,26,0,0" IsVisible="{Binding HasTips}">
+            <TextBlock Text="ADD A TIP" Classes="chromeMuted" FontSize="11" FontWeight="ExtraBold" />
+            <ItemsControl ItemsSource="{Binding Tips}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Classes="tip" Classes.on="{Binding IsSelected}" Margin="0,0,8,8" HorizontalAlignment="Stretch" MinHeight="56" CornerRadius="12"
+                                Command="{Binding $parent[UserControl].DataContext.PickTipCommand}" CommandParameter="{Binding}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Label}" FontWeight="ExtraBold" HorizontalAlignment="Center" Foreground="{DynamicResource OnChromeBrush}" />
+                      <TextBlock Text="{Binding AmountText}" FontSize="11" HorizontalAlignment="Center" Foreground="{DynamicResource ChromeMutedBrush}" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Grid.Row="2" Margin="0,22,0,0" Spacing="8" IsVisible="{Binding HasPayments}">
+            <TextBlock Text="PAID SO FAR" Classes="chromeMuted" FontSize="11" FontWeight="ExtraBold" />
+            <ItemsControl ItemsSource="{Binding Payments}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="{DynamicResource ChromeRaisedBrush}" CornerRadius="12" Padding="12,8" Margin="0,0,0,6">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                      <PathIcon Data="{x:Static s:Icons.CheckCircle}" Foreground="{DynamicResource ChromeSuccessBrush}" Width="16" Height="16" />
+                      <TextBlock Grid.Column="1" Text="{Binding Provider}" Classes="onChrome" FontWeight="SemiBold" Margin="10,0" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding Amount, StringFormat='{}{0:C}'}" Classes="onChrome" FontWeight="Bold" VerticalAlignment="Center" />
+                      <Button Grid.Column="3" Classes="step" Margin="8,0,0,0" Width="28" Height="28" MinHeight="28" Padding="0" CornerRadius="14"
+                              Background="{DynamicResource ChromeHoverBrush}"
+                              Command="{Binding $parent[UserControl].DataContext.RemovePaymentCommand}" CommandParameter="{Binding}">
+                        <PathIcon Data="{x:Static s:Icons.Close}" Width="12" Height="12" Foreground="{DynamicResource OnChromeBrush}" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <Button Grid.Row="3" Classes="chrome" Command="{Binding CancelCommand}" IsEnabled="{Binding CanCancel}" HorizontalAlignment="Stretch" MinHeight="50">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{x:Static s:Icons.Back}" /><TextBlock Text="Back to the order" Classes="onChrome" FontWeight="Bold" /></StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- ===== methods ===== -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="28,28,28,28">
+        <UniformGrid Columns="3" Margin="0,0,-10,0">
+          <Button Classes="method" Classes.on="{Binding IsCash}" Command="{Binding SetMethodCommand}" CommandParameter="cash">
+            <StackPanel Spacing="6" HorizontalAlignment="Center"><PathIcon Data="{x:Static s:Icons.Cash}" HorizontalAlignment="Center" /><TextBlock Text="Cash" FontWeight="ExtraBold" Foreground="{Binding $parent[Button].Foreground}" /></StackPanel>
+          </Button>
+          <Button Classes="method" Classes.on="{Binding IsCard}" Command="{Binding SetMethodCommand}" CommandParameter="card">
+            <StackPanel Spacing="6" HorizontalAlignment="Center"><PathIcon Data="{x:Static s:Icons.Card}" HorizontalAlignment="Center" /><TextBlock Text="Card" FontWeight="ExtraBold" Foreground="{Binding $parent[Button].Foreground}" /></StackPanel>
+          </Button>
+          <Button Classes="method" Classes.on="{Binding IsOther}" Command="{Binding SetMethodCommand}" CommandParameter="other">
+            <StackPanel Spacing="6" HorizontalAlignment="Center"><PathIcon Data="{x:Static s:Icons.Wallet}" HorizontalAlignment="Center" /><TextBlock Text="Other" FontWeight="ExtraBold" Foreground="{Binding $parent[Button].Foreground}" /></StackPanel>
+          </Button>
+        </UniformGrid>
+
+        <!-- cash -->
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" Margin="0,22,0,0" IsVisible="{Binding IsCash}">
+          <Border Background="{DynamicResource SunkenBrush}" CornerRadius="16" Padding="20,14">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Text="Cash received" Classes="muted" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding ChangePreview}" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding CashDisplay}" FontSize="38" FontWeight="ExtraBold" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding QuickCash}" Margin="0,14,0,6">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Classes="quiet" MinWidth="84" CornerRadius="12"
+                        Command="{Binding $parent[UserControl].DataContext.QuickCommand}" CommandParameter="{Binding}">
+                  <TextBlock Text="{Binding StringFormat='{}{0:C0}'}" FontWeight="ExtraBold" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <UniformGrid Grid.Row="2" Columns="3" Margin="-5,4">
+            <Button Classes="key" Content="1" Command="{Binding CashKeyCommand}" CommandParameter="1" />
+            <Button Classes="key" Content="2" Command="{Binding CashKeyCommand}" CommandParameter="2" />
+            <Button Classes="key" Content="3" Command="{Binding CashKeyCommand}" CommandParameter="3" />
+            <Button Classes="key" Content="4" Command="{Binding CashKeyCommand}" CommandParameter="4" />
+            <Button Classes="key" Content="5" Command="{Binding CashKeyCommand}" CommandParameter="5" />
+            <Button Classes="key" Content="6" Command="{Binding CashKeyCommand}" CommandParameter="6" />
+            <Button Classes="key" Content="7" Command="{Binding CashKeyCommand}" CommandParameter="7" />
+            <Button Classes="key" Content="8" Command="{Binding CashKeyCommand}" CommandParameter="8" />
+            <Button Classes="key" Content="9" Command="{Binding CashKeyCommand}" CommandParameter="9" />
+            <Button Classes="key" Content="00" Command="{Binding CashKeyCommand}" CommandParameter="00" />
+            <Button Classes="key" Content="0" Command="{Binding CashKeyCommand}" CommandParameter="0" />
+            <Button Classes="key" Command="{Binding CashKeyCommand}" CommandParameter="back"><PathIcon Data="{x:Static s:Icons.Backspace}" Width="24" Height="24" /></Button>
+          </UniformGrid>
+          <Button Grid.Row="3" Classes="primary" Command="{Binding TakeCashCommand}" HorizontalAlignment="Stretch" MinHeight="64" CornerRadius="16" Margin="0,6,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="10"><PathIcon Data="{x:Static s:Icons.Cash}" Width="22" Height="22" Foreground="{DynamicResource OnBrandBrush}" /><TextBlock Text="Take cash" FontSize="20" FontWeight="ExtraBold" Foreground="{DynamicResource OnBrandBrush}" /></StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- card -->
+        <StackPanel Grid.Row="1" Margin="0,26,0,0" Spacing="16" IsVisible="{Binding IsCard}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Border Classes="iconBadge"><PathIcon Data="{x:Static s:Icons.Contactless}" /></Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Classes="h2" Text="{Binding ReaderName}" />
+              <TextBlock Classes="muted" FontSize="12" Text="Card details never touch this computer." />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Stripe reader: one step -->
+          <StackPanel Spacing="12" IsVisible="{Binding UsesStripe}">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="The amount goes straight to the reader. The customer taps, inserts or swipes." />
+            <Button Classes="primary" Command="{Binding ChargeCardCommand}" IsEnabled="{Binding !CardBusy}" HorizontalAlignment="Stretch" MinHeight="64" CornerRadius="16">
+              <StackPanel Orientation="Horizontal" Spacing="10"><PathIcon Data="{x:Static s:Icons.Bolt}" Width="22" Height="22" Foreground="{Binding $parent[Button].Foreground}" /><TextBlock Text="Send to reader" FontSize="19" FontWeight="ExtraBold" Foreground="{Binding $parent[Button].Foreground}" /></StackPanel>
+            </Button>
+            <Button Classes="quiet" Content="Cancel on reader" Command="{Binding CancelCardCommand}" IsVisible="{Binding CardBusy}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+
+          <!-- the store's own reader: two steps -->
+          <StackPanel Spacing="12" IsVisible="{Binding UsesExternal}">
+            <Border Background="{DynamicResource BrandSoftBrush}" CornerRadius="16" Padding="18">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource BrandBrush}" VerticalAlignment="Top">
+                  <TextBlock Text="1" Foreground="{DynamicResource OnBrandBrush}" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding ExternalInstructions}" TextWrapping="Wrap" FontSize="16" FontWeight="SemiBold" Margin="14,4,0,0" />
+              </Grid>
+            </Border>
+            <Grid ColumnDefinitions="*,12,*" IsVisible="{Binding AskForLast4}">
+              <TextBox Text="{Binding Last4}" Watermark="Last 4 digits (optional)" MaxLength="4" />
+              <TextBox Grid.Column="2" Text="{Binding AuthCode}" Watermark="Approval code (optional)" />
+            </Grid>
+            <Grid ColumnDefinitions="*,12,2*">
+              <Button Classes="danger" Content="Declined" Command="{Binding ExternalDeclinedCommand}" HorizontalAlignment="Stretch" MinHeight="64" CornerRadius="16" />
+              <Button Grid.Column="2" Classes="primary" Command="{Binding ExternalApprovedCommand}" HorizontalAlignment="Stretch" MinHeight="64" CornerRadius="16">
+                <StackPanel Orientation="Horizontal" Spacing="10"><PathIcon Data="{x:Static s:Icons.Check}" Width="22" Height="22" Foreground="{DynamicResource OnBrandBrush}" /><TextBlock Text="Approved" FontSize="20" FontWeight="ExtraBold" Foreground="{DynamicResource OnBrandBrush}" /></StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+
+          <TextBlock Text="{Binding CardStatus}" TextWrapping="Wrap" FontSize="16" FontWeight="Bold" Classes.err="{Binding CardError}" />
+        </StackPanel>
+
+        <!-- other -->
+        <StackPanel Grid.Row="1" Margin="0,26,0,0" Spacing="14" IsVisible="{Binding IsOther}">
+          <TextBlock Classes="muted" Text="Record a payment taken another way." />
+          <WrapPanel>
+            <Button Classes="chip" Content="Check" Command="{Binding PickOtherCommand}" CommandParameter="Check" Margin="0,0,8,8" />
+            <Button Classes="chip" Content="Gift card" Command="{Binding PickOtherCommand}" CommandParameter="Gift card" Margin="0,0,8,8" />
+            <Button Classes="chip" Content="Venmo" Command="{Binding PickOtherCommand}" CommandParameter="Venmo" Margin="0,0,8,8" />
+            <Button Classes="chip" Content="Cash App" Command="{Binding PickOtherCommand}" CommandParameter="Cash App" Margin="0,0,8,8" />
+            <Button Classes="chip" Content="Zelle" Command="{Binding PickOtherCommand}" CommandParameter="Zelle" Margin="0,0,8,8" />
+            <Button Classes="chip" Content="Invoice" Command="{Binding PickOtherCommand}" CommandParameter="Invoice" Margin="0,0,8,8" />
+          </WrapPanel>
+          <TextBox Text="{Binding OtherLabel}" />
+          <Button Classes="primary" Command="{Binding TakeOtherCommand}" HorizontalAlignment="Stretch" MinHeight="64" CornerRadius="16">
+            <TextBlock Foreground="{DynamicResource OnBrandBrush}" FontSize="19" FontWeight="ExtraBold">
+              <Run Text="Record " /><Run Text="{Binding Remaining, StringFormat='{}{0:C}'}" />
+            </TextBlock>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Border>
+
+    <!-- custom tip: the customer names an amount -->
+    <Border Background="#B30E1013" CornerRadius="20" IsVisible="{Binding IsCustomTipOpen}">
+      <Border Classes="sheet" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Custom tip" FontSize="22" FontWeight="ExtraBold" />
+          <TextBlock Classes="muted" Text="Type the tip the customer wants to add." TextWrapping="Wrap" />
+          <Border Background="{DynamicResource SunkenBrush}" CornerRadius="14" Padding="14" Height="64">
+            <TextBlock Text="{Binding CustomTipDisplay}" FontSize="30" FontWeight="ExtraBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="{Binding CustomTipHint}" Classes="muted" FontSize="12" HorizontalAlignment="Center" TextWrapping="Wrap" />
+          <UniformGrid Columns="4">
+            <Button Classes="chip" Content="$1" Command="{Binding CustomTipQuickCommand}" CommandParameter="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <Button Classes="chip" Content="$2" Command="{Binding CustomTipQuickCommand}" CommandParameter="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <Button Classes="chip" Content="$5" Command="{Binding CustomTipQuickCommand}" CommandParameter="5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <Button Classes="chip" Content="$10" Command="{Binding CustomTipQuickCommand}" CommandParameter="10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0" />
+          </UniformGrid>
+          <UniformGrid Columns="3">
+            <Button Classes="key" Content="1" Command="{Binding CustomTipKeyCommand}" CommandParameter="1" />
+            <Button Classes="key" Content="2" Command="{Binding CustomTipKeyCommand}" CommandParameter="2" />
+            <Button Classes="key" Content="3" Command="{Binding CustomTipKeyCommand}" CommandParameter="3" />
+            <Button Classes="key" Content="4" Command="{Binding CustomTipKeyCommand}" CommandParameter="4" />
+            <Button Classes="key" Content="5" Command="{Binding CustomTipKeyCommand}" CommandParameter="5" />
+            <Button Classes="key" Content="6" Command="{Binding CustomTipKeyCommand}" CommandParameter="6" />
+            <Button Classes="key" Content="7" Command="{Binding CustomTipKeyCommand}" CommandParameter="7" />
+            <Button Classes="key" Content="8" Command="{Binding CustomTipKeyCommand}" CommandParameter="8" />
+            <Button Classes="key" Content="9" Command="{Binding CustomTipKeyCommand}" CommandParameter="9" />
+            <Button Classes="key" Content="00" Command="{Binding CustomTipKeyCommand}" CommandParameter="00" />
+            <Button Classes="key" Content="0" Command="{Binding CustomTipKeyCommand}" CommandParameter="0" />
+            <Button Classes="key" Command="{Binding CustomTipKeyCommand}" CommandParameter="back"><PathIcon Data="{x:Static s:Icons.Backspace}" Width="22" Height="22" /></Button>
+          </UniformGrid>
+          <Grid ColumnDefinitions="*,12,*">
+            <Button Classes="quiet" Content="Cancel" Command="{Binding CustomTipCancelCommand}" HorizontalAlignment="Stretch" MinHeight="54" />
+            <Button Grid.Column="2" Classes="primary" Content="Add tip" Command="{Binding CustomTipOkCommand}" HorizontalAlignment="Stretch" MinHeight="54" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

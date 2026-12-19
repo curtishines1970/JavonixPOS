@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.LockView">
+  <UserControl.Styles>
+    <Style Selector="Button.pin">
+      <Setter Property="Width" Value="84" />
+      <Setter Property="Height" Value="84" />
+      <Setter Property="CornerRadius" Value="42" />
+      <Setter Property="Margin" Value="9" />
+      <Setter Property="FontSize" Value="28" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="{DynamicResource SunkenBrush}" />
+    </Style>
+    <Style Selector="Button.pin:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+    </Style>
+    <Style Selector="Button.pin.primary">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+    </Style>
+    <Style Selector="Button.pin.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="1.15*,*">
+    <!-- brand side -->
+    <Border Background="{DynamicResource HeroBrush}" ClipToBounds="True">
+      <Grid>
+        <!-- soft light shapes -->
+        <Ellipse Width="620" Height="620" Fill="#0FFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-220,-240,0" />
+        <Ellipse Width="420" Height="420" Fill="#0AFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-160,0,0,-160" />
+        <Ellipse Width="180" Height="180" Fill="{DynamicResource AccentBrush}" Opacity="0.18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,90,140" />
+
+        <Grid RowDefinitions="Auto,*,Auto" Margin="64,56">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="10" Height="10" CornerRadius="5" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="JavonixPOS" FontWeight="ExtraBold" FontSize="15" Foreground="#CCFFFFFF" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="22">
+            <Border Background="#FFFFFF" CornerRadius="22" Padding="16" HorizontalAlignment="Left" BoxShadow="0 24 50 -20 #99000000"
+                    IsVisible="{Binding Shell.Logo, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <Image Source="{Binding Shell.Logo}" MaxHeight="120" MaxWidth="220" />
+            </Border>
+            <TextBlock Text="{Binding Shell.StoreName}" FontSize="52" FontWeight="ExtraBold" TextWrapping="Wrap" Foreground="#FFFFFF" />
+            <TextBlock Text="{Binding Greeting}" FontSize="22" FontWeight="SemiBold" Foreground="#B3FFFFFF" />
+          </StackPanel>
+
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
+            <StackPanel>
+              <TextBlock Text="{Binding Shell.Clock}" FontSize="40" FontWeight="ExtraBold" Foreground="#FFFFFF" />
+              <TextBlock Text="{Binding Shell.LicenseBanner}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="chrome" Command="{Binding HelpCommand}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    CornerRadius="999" Padding="16,10" Background="#1AFFFFFF">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{x:Static s:Icons.Help}" Foreground="#FFFFFF" />
+                <TextBlock Text="Help" Foreground="#FFFFFF" FontWeight="Bold" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- PIN pad -->
+    <Grid Grid.Column="1" Background="{DynamicResource CanvasBrush}">
+      <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="40,36" CornerRadius="28"
+              BoxShadow="0 30 70 -30 #59000000">
+        <StackPanel Spacing="18" Width="330">
+          <Border Classes="iconBadge" HorizontalAlignment="Center" Width="56" Height="56" CornerRadius="28">
+            <PathIcon Data="{x:Static s:Icons.Lock}" Width="24" Height="24" />
+          </Border>
+          <TextBlock Classes="h1" Text="{Binding Message}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" FontSize="22" />
+          <TextBlock Text="{Binding Dots}" FontSize="26" HorizontalAlignment="Center" Foreground="{DynamicResource BrandBrush}" />
+          <UniformGrid Columns="3" HorizontalAlignment="Center">
+            <Button Classes="pin" Content="1" Command="{Binding KeyCommand}" CommandParameter="1" />
+            <Button Classes="pin" Content="2" Command="{Binding KeyCommand}" CommandParameter="2" />
+            <Button Classes="pin" Content="3" Command="{Binding KeyCommand}" CommandParameter="3" />
+            <Button Classes="pin" Content="4" Command="{Binding KeyCommand}" CommandParameter="4" />
+            <Button Classes="pin" Content="5" Command="{Binding KeyCommand}" CommandParameter="5" />
+            <Button Classes="pin" Content="6" Command="{Binding KeyCommand}" CommandParameter="6" />
+            <Button Classes="pin" Content="7" Command="{Binding KeyCommand}" CommandParameter="7" />
+            <Button Classes="pin" Content="8" Command="{Binding KeyCommand}" CommandParameter="8" />
+            <Button Classes="pin" Content="9" Command="{Binding KeyCommand}" CommandParameter="9" />
+            <Button Classes="pin" Command="{Binding KeyCommand}" CommandParameter="back"><PathIcon Data="{x:Static s:Icons.Backspace}" Width="24" Height="24" /></Button>
+            <Button Classes="pin" Content="0" Command="{Binding KeyCommand}" CommandParameter="0" />
+            <Button Classes="pin primary" Command="{Binding EnterCommand}"><PathIcon Data="{x:Static s:Icons.Chevron}" Width="28" Height="28" Foreground="{DynamicResource OnBrandBrush}" /></Button>
+          </UniformGrid>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

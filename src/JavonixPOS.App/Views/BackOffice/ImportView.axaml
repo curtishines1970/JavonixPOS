@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="JavonixPOS.App.Views.BackOffice.ImportView">
+  <ScrollViewer>
+    <StackPanel Margin="36,28" Spacing="16" MaxWidth="820" HorizontalAlignment="Left">
+      <TextBlock Classes="display" Text="Import inventory" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="15"
+                 Text="Use the spreadsheet you already have. JavonixPOS reads Excel (.xlsx) and CSV files and matches columns like Name, SKU, Barcode/UPC, Category, Price, Cost and Quantity. Existing items are updated by SKU or barcode; new ones are added. Nothing changes until you press Import." />
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="h2" Text="1. Pick your file" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="primary" Content="Choose file…" Command="{Binding ChooseCommand}" IsEnabled="{Binding !Busy}" />
+            <Button Classes="quiet" Content="Get the template" Command="{Binding TemplateCommand}" />
+            <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" FontWeight="SemiBold" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding HasPreview}">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="h2" Text="2. Check what will happen" />
+          <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="15" />
+          <ItemsControl ItemsSource="{Binding Problems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Classes="muted" FontSize="13">
+                  <Run Text="Row " /><Run Text="{Binding RowNumber}" /><Run Text=": " /><Run Text="{Binding Problem}" Foreground="{DynamicResource DangerBrush}" />
+                  <Run Text="  " /><Run Text="{Binding Name}" />
+                </TextBlock>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="primary" Content="Import" Command="{Binding ApplyCommand}" IsEnabled="{Binding !Busy}" HorizontalAlignment="Left" Padding="40,12" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="Working…" IsVisible="{Binding Busy}" Classes="muted" />
+      <TextBlock Text="{Binding Result}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

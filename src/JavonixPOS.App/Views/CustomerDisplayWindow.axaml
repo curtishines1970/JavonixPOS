@@ -1,0 +1,52 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="JavonixPOS.App.Views.CustomerDisplayWindow"
+        Title="JavonixPOS — Customer display"
+        SystemDecorations="None" ShowInTaskbar="False"
+        Background="{DynamicResource ChromeBrush}">
+  <Grid ColumnDefinitions="*,1.15*">
+    <!-- brand -->
+    <Border Background="{DynamicResource HeroBrush}" ClipToBounds="True">
+      <Grid>
+        <Ellipse Width="700" Height="700" Fill="#0FFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-260,-300,0" />
+        <Ellipse Width="200" Height="200" Fill="{DynamicResource AccentBrush}" Opacity="0.18" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="80,0,0,120" />
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="28" Margin="48">
+          <Border Background="#FFFFFF" CornerRadius="28" Padding="22" HorizontalAlignment="Center" BoxShadow="0 30 60 -24 #99000000"
+                  IsVisible="{Binding Logo, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Image Source="{Binding Logo}" MaxWidth="280" MaxHeight="220" />
+          </Border>
+          <TextBlock Text="{Binding StoreName}" FontSize="46" FontWeight="ExtraBold" TextWrapping="Wrap" TextAlignment="Center" Foreground="#FFFFFF" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- the order -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" Margin="56,52">
+      <TextBlock Text="{Binding Headline}" FontSize="34" FontWeight="ExtraBold" Foreground="{DynamicResource OnChromeBrush}" />
+      <ScrollViewer Grid.Row="1" Margin="0,28">
+        <ItemsControl ItemsSource="{Binding Lines}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="{DynamicResource ChromeLineBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource OnChromeBrush}" />
+                    <TextBlock Text="{Binding Detail}" FontSize="16" Foreground="{DynamicResource ChromeMutedBrush}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Amount}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource OnChromeBrush}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <Border Grid.Row="2" Background="{DynamicResource ChromeRaisedBrush}" CornerRadius="24" Padding="32,24">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding Savings}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource ChromeSuccessBrush}" />
+          <TextBlock Text="{Binding Total}" FontSize="72" FontWeight="ExtraBold" Foreground="{DynamicResource OnChromeBrush}" />
+          <TextBlock Text="{Binding Tax}" FontSize="16" Foreground="{DynamicResource ChromeMutedBrush}" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

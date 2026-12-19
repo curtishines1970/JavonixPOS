@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Writes updates/pos/latest.json and signs it with the Citadel signing key. Used by Build-Release.ps1. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>jxp-release</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\JavonixPOS.Core\JavonixPOS.Core.csproj" />
+  </ItemGroup>
+</Project>

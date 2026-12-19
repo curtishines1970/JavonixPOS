@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.BackOfficeView">
+  <Grid ColumnDefinitions="300,*">
+    <!-- sidebar -->
+    <Border Background="{DynamicResource ChromeBrush}">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,*" Margin="24,26,24,22">
+          <Border Width="46" Height="46" CornerRadius="14" Background="#FFFFFF" ClipToBounds="True">
+            <Grid>
+              <Image Source="{Binding Shell.Logo}" Stretch="Uniform" Margin="6" />
+              <TextBlock Text="J" FontSize="22" FontWeight="ExtraBold" Foreground="{DynamicResource BrandBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         IsVisible="{Binding Shell.Logo, Converter={x:Static ObjectConverters.IsNull}}" />
+            </Grid>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Shell.StoreName}" Classes="onChrome" FontWeight="ExtraBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="chromeMuted" FontSize="12">
+              <Run Text="Back office · " /><Run Text="{Binding UserName}" />
+            </TextBlock>
+          </StackPanel>
+        </Grid>
+
+        <ListBox Grid.Row="1" Classes="nav" ItemsSource="{Binding Nav}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{Binding Icon}" Width="20" Height="20" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                  <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" />
+                  <TextBlock Text="{Binding Hint}" FontSize="11" Opacity="0.75" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2" Margin="18" Spacing="10">
+          <Button Classes="primary" Command="{Binding BackToRegisterCommand}" HorizontalAlignment="Stretch" MinHeight="52" CornerRadius="14">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <PathIcon Data="{x:Static s:Icons.Cart}" Foreground="{DynamicResource OnBrandBrush}" />
+              <TextBlock Text="Back to the register" FontWeight="ExtraBold" Foreground="{DynamicResource OnBrandBrush}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="chrome" Command="{Binding HelpCommand}" HorizontalAlignment="Stretch" CornerRadius="14"
+                  ToolTip.Tip="Opens the guide for the page you're on">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <PathIcon Data="{x:Static s:Icons.Help}" />
+              <TextBlock Text="Help with this page" Classes="onChrome" FontWeight="Bold" />
+            </StackPanel>
+          </Button>
+          <Button Classes="chrome" Command="{Binding SignOutCommand}" HorizontalAlignment="Stretch" CornerRadius="14">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <PathIcon Data="{x:Static s:Icons.Logout}" />
+              <TextBlock Text="Sign out" Classes="onChrome" FontWeight="Bold" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ContentControl Grid.Column="1" Content="{Binding Page}" Background="{DynamicResource CanvasBrush}" />
+  </Grid>
+</UserControl>

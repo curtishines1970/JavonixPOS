@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.TaxesView">
+  <Grid ColumnDefinitions="400,*">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="28,24,12,24">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="h1" Text="Taxes" />
+        <Button Grid.Column="1" Classes="primary" Content="+ New rate" Command="{Binding NewCommand}" />
+      </Grid>
+      <StackPanel Grid.Row="1" Margin="0,10,0,10" Spacing="8">
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="Check your state and local rates with your tax office; JavonixPOS charges exactly what you enter here." />
+      </StackPanel>
+      <ListBox Grid.Row="2" Classes="rows" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="Applies to everything" Classes="muted" FontSize="12" IsVisible="{Binding IsDefault}" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding RatePercent, StringFormat='{}{0:0.###}%'}" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+    <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0">
+      <Grid>
+        <TextBlock Classes="muted" Text="Pick a tax rate, or add one." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasEdit}" />
+        <ScrollViewer IsVisible="{Binding HasEdit}">
+          <StackPanel Margin="32,24" Spacing="4" MaxWidth="640" HorizontalAlignment="Left">
+            <TextBlock Classes="label" Text="NAME ON RECEIPTS" />
+            <TextBox Text="{Binding Edit.Name}" />
+            <TextBlock Classes="label" Text="RATE (%)" />
+            <NumericUpDown Value="{Binding Edit.RatePercent}" Minimum="0" Maximum="30" Increment="0.05" FormatString="0.###" Width="180" HorizontalAlignment="Left" />
+            <CheckBox Content="Applies to everything unless an item says otherwise" IsChecked="{Binding Edit.IsDefault}" Margin="0,12,0,0" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                       Text="Rates marked this way add together (for example a 6.25% state rate plus a 2% city rate). To charge a different rate on some items — fireworks, prepared food — leave this off and pick the rate on those items." />
+            <CheckBox Content="Active" IsChecked="{Binding Edit.IsActive}" Margin="0,8,0,0" />
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,24,0,40">
+              <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsNew}" />
+              <Button Grid.Column="2" Classes="primary" Content="Save" Command="{Binding SaveCommand}" Padding="40,12" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

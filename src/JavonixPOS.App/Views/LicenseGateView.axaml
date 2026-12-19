@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="JavonixPOS.App.Views.LicenseGateView">
+  <Grid>
+    <StackPanel MaxWidth="560" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+      <TextBlock Classes="display" Text="{Binding Title}" TextWrapping="Wrap" />
+      <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap" FontSize="16" />
+
+      <Border Classes="card" Margin="0,16,0,0" IsVisible="{Binding CanRenew}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Ready for your next season?" />
+          <TextBlock TextWrapping="Wrap" Text="Renew whenever you like. A Season Pass restarts this same license key for another 90 days — your items, prices, customers and past sales are all still here, and JavonixPOS updates itself to the newest version." />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="primary" Content="Start a new season" Command="{Binding RenewCommand}" />
+            <Button Classes="quiet" Content="See all plans" Command="{Binding BuyCommand}" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="After paying, tap Check again below." />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" Margin="0,16,0,0" IsVisible="{Binding CanStartTrial}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Free 30-day trial" />
+          <TextBox Text="{Binding Email}" Watermark="Email (optional)" />
+          <Button Classes="primary" Content="Start trial" Command="{Binding TrialCommand}" HorizontalAlignment="Left" IsEnabled="{Binding !Busy}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Enter a license key" />
+          <TextBox Text="{Binding LicenseKey}" Watermark="JXP-XXXXX-XXXXX-XXXXX-XXXXX" FontFamily="Consolas,Menlo,monospace" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="primary" Content="Activate" Command="{Binding ActivateCommand}" IsEnabled="{Binding !Busy}" />
+            <Button Classes="quiet" Content="Buy JavonixPOS" Command="{Binding BuyCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+        <Button Classes="link" Content="Check again" Command="{Binding RetryCommand}" />
+        <Button Classes="link" Content="Open back office (reports &amp; exports)" Command="{Binding BackOfficeCommand}" />
+        <Button Classes="link" Content="Help with licenses" Command="{Binding HelpCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</UserControl>

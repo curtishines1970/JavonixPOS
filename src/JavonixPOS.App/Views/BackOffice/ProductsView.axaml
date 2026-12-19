@@ -1,0 +1,174 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.ProductsView">
+  <Grid ColumnDefinitions="420,*">
+    <!-- list -->
+    <Grid RowDefinitions="Auto,Auto,*" Margin="28,24,12,24">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="h1" Text="Products" />
+        <Button Grid.Column="1" Classes="primary" Content="+ New item" Command="{Binding NewCommand}" />
+      </Grid>
+      <StackPanel Grid.Row="1" Spacing="8" Margin="0,14,0,10">
+        <TextBox Text="{Binding Search}" Watermark="Search name, SKU or barcode" />
+        <Grid ColumnDefinitions="*,Auto">
+          <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding FilterCategory}" PlaceholderText="All categories">
+            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Grid.Column="1" Classes="link" Content="Clear" Command="{Binding ClearFilterCommand}" Margin="8,0,0,0" />
+        </Grid>
+      </StackPanel>
+      <ListBox Grid.Row="2" Classes="rows" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid ColumnDefinitions="*,Auto" Opacity="1">
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding Price}" VerticalAlignment="Center" Margin="10,0,0,0" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+
+    <!-- editor -->
+    <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0">
+      <Grid>
+        <TextBlock Classes="muted" Text="Pick an item, or add a new one." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasEdit}" />
+        <ScrollViewer IsVisible="{Binding HasEdit}">
+          <StackPanel Margin="32,24" Spacing="4" MaxWidth="720" HorizontalAlignment="Left">
+            <TextBlock Classes="label" Text="NAME (ON BUTTONS AND RECEIPTS)" />
+            <TextBox Text="{Binding Edit.Name}" FontSize="18" />
+
+            <Grid ColumnDefinitions="*,16,*,16,*">
+              <StackPanel>
+                <TextBlock Classes="label" Text="PRICE" />
+                <NumericUpDown Value="{Binding Edit.Price}" Minimum="0" Increment="0.25" FormatString="0.00" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="COST (FOR PROFIT REPORTS)" />
+                <NumericUpDown Value="{Binding Edit.Cost}" Minimum="0" Increment="0.25" FormatString="0.00" />
+              </StackPanel>
+              <StackPanel Grid.Column="4">
+                <TextBlock Classes="label" Text="CATEGORY" />
+                <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding EditCategory}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,16,*">
+              <StackPanel>
+                <TextBlock Classes="label" Text="BARCODE (SCAN INTO THIS BOX)" />
+                <TextBox Text="{Binding Edit.Barcode}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="SKU / ITEM NUMBER" />
+                <TextBox Text="{Binding Edit.Sku}" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,16,*">
+              <StackPanel>
+                <TextBlock Classes="label" Text="TAX" />
+                <ComboBox ItemsSource="{Binding TaxModes}" SelectedItem="{Binding EditTaxMode}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static s:Labels.Enum}}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="2" IsVisible="{Binding ShowSpecificTax}">
+                <TextBlock Classes="label" Text="WHICH RATE" />
+                <ComboBox ItemsSource="{Binding Taxes}" SelectedItem="{Binding EditTax}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate><TextBlock><Run Text="{Binding Name}" /><Run Text=" " /><Run Text="{Binding RatePercent, StringFormat='{}{0:0.###}%'}" /></TextBlock></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+
+            <TextBlock Classes="label" Text="BUTTON COLOR (EMPTY = CATEGORY COLOR)" />
+            <ItemsControl ItemsSource="{Binding Swatches}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Classes="swatch" Background="{Binding Converter={x:Static s:Labels.Brush}}"
+                          Command="{Binding $parent[UserControl].DataContext.PickColorCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBox Text="{Binding Edit.Color}" Width="160" HorizontalAlignment="Left" Watermark="#B3412E" />
+
+            <TextBlock Classes="label" Text="SELLING RULES" />
+            <WrapPanel>
+              <CheckBox Content="Active" IsChecked="{Binding Edit.IsActive}" Margin="0,0,24,8" />
+              <CheckBox Content="Show a button on the register" IsChecked="{Binding Edit.ShowOnSellScreen}" Margin="0,0,24,8" />
+              <CheckBox Content="Ask for the price each time" IsChecked="{Binding Edit.OpenPrice}" Margin="0,0,24,8" />
+              <CheckBox Content="Track stock" IsChecked="{Binding Edit.TrackInventory}" Margin="0,0,24,8" />
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="Check ID: customer must be at least" VerticalAlignment="Center" />
+              <NumericUpDown Value="{Binding Edit.MinimumAge}" Minimum="0" Maximum="25" Increment="1" Width="120" FormatString="0" />
+              <TextBlock Text="(0 = no check)" Classes="muted" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- stock -->
+            <Border Classes="card" Margin="0,16,0,0" IsVisible="{Binding Edit.TrackInventory}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="Stock" />
+                <StackPanel IsVisible="{Binding IsNew}" Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="Starting quantity" VerticalAlignment="Center" />
+                  <NumericUpDown Value="{Binding StartingStock}" Minimum="0" Width="140" FormatString="0.##" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding ShowStockAdjust}" Spacing="8">
+                  <TextBlock Text="{Binding OnHandText}" FontSize="20" FontWeight="SemiBold" />
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <NumericUpDown Value="{Binding AdjustBy}" Width="150" FormatString="0.##" Watermark="+ or −" />
+                    <ComboBox ItemsSource="{Binding Reasons}" SelectedItem="{Binding AdjustReason}" Width="220" />
+                    <Button Classes="quiet" Content="Adjust stock" Command="{Binding AdjustCommand}" />
+                  </StackPanel>
+                  <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                             Text="Received 24 more? Enter 24. Counted 3 fewer than the screen says? Enter -3. Every register sees the change." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="Warn me when it gets down to" VerticalAlignment="Center" />
+                  <NumericUpDown Value="{Binding Edit.ReorderLevel}" Minimum="0" Width="140" FormatString="0.##" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- add-ons -->
+            <Border Classes="card" Margin="0,12,0,0">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="Add-ons (optional)" />
+                <TextBlock Classes="muted" Text="Extra cheese, size upgrades, gift wrap… The cashier picks them when ringing up the item." TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Modifiers}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2">
+                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding PriceDelta, StringFormat='+{0:C}'}" VerticalAlignment="Center" Margin="12,0" />
+                        <Button Grid.Column="2" Classes="link" Content="Remove"
+                                Command="{Binding $parent[UserControl].DataContext.RemoveModifierCommand}" CommandParameter="{Binding}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid ColumnDefinitions="*,10,140,10,Auto">
+                  <TextBox Text="{Binding NewModName}" Watermark="Add-on name" />
+                  <NumericUpDown Grid.Column="2" Value="{Binding NewModPrice}" Minimum="-999" Increment="0.25" FormatString="0.00" />
+                  <Button Grid.Column="4" Classes="quiet" Content="Add" Command="{Binding AddModifierCommand}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,20,0,40">
+              <Button Classes="danger" Content="Delete item" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsNew}" />
+              <Button Grid.Column="2" Classes="primary" Content="Save" Command="{Binding SaveCommand}" Padding="40,12" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

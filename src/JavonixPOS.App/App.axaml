@@ -1,0 +1,450 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:JavonixPOS.App.ViewModels"
+             xmlns:bo="using:JavonixPOS.App.ViewModels.BackOffice"
+             xmlns:v="using:JavonixPOS.App.Views"
+             xmlns:bov="using:JavonixPOS.App.Views.BackOffice"
+             x:Class="JavonixPOS.App.App"
+             RequestedThemeVariant="Light">
+
+  <!-- One view per view model. The shell and the back office just set "Current" to a view model. -->
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:SetupViewModel"><v:SetupView /></DataTemplate>
+    <DataTemplate DataType="vm:LockViewModel"><v:LockView /></DataTemplate>
+    <DataTemplate DataType="vm:SellViewModel"><v:SellView /></DataTemplate>
+    <DataTemplate DataType="vm:LicenseGateViewModel"><v:LicenseGateView /></DataTemplate>
+    <DataTemplate DataType="bo:BackOfficeViewModel"><bov:BackOfficeView /></DataTemplate>
+    <DataTemplate DataType="bo:DashboardViewModel"><bov:DashboardView /></DataTemplate>
+    <DataTemplate DataType="bo:TaxReportViewModel"><bov:TaxReportView /></DataTemplate>
+    <DataTemplate DataType="bo:ProductsViewModel"><bov:ProductsView /></DataTemplate>
+    <DataTemplate DataType="bo:CategoriesViewModel"><bov:CategoriesView /></DataTemplate>
+    <DataTemplate DataType="bo:ImportViewModel"><bov:ImportView /></DataTemplate>
+    <DataTemplate DataType="bo:TaxesViewModel"><bov:TaxesView /></DataTemplate>
+    <DataTemplate DataType="bo:PromotionsViewModel"><bov:PromotionsView /></DataTemplate>
+    <DataTemplate DataType="bo:CustomersViewModel"><bov:CustomersView /></DataTemplate>
+    <DataTemplate DataType="bo:EmployeesViewModel"><bov:EmployeesView /></DataTemplate>
+    <DataTemplate DataType="bo:SalesHistoryViewModel"><bov:SalesHistoryView /></DataTemplate>
+    <DataTemplate DataType="bo:BrandingViewModel"><bov:BrandingView /></DataTemplate>
+    <DataTemplate DataType="bo:HardwareViewModel"><bov:HardwareView /></DataTemplate>
+    <DataTemplate DataType="bo:NetworkViewModel"><bov:NetworkView /></DataTemplate>
+    <DataTemplate DataType="bo:LicenseViewModel"><bov:LicenseView /></DataTemplate>
+  </Application.DataTemplates>
+
+  <Application.Resources>
+    <!-- Brand colors are replaced at runtime from the store's Look settings (ThemeService). -->
+    <SolidColorBrush x:Key="BrandBrush" Color="#1F4D3A" />
+    <SolidColorBrush x:Key="BrandSoftBrush" Color="#E2ECE6" />
+    <SolidColorBrush x:Key="BrandGlowBrush" Color="#381F4D3A" />
+    <SolidColorBrush x:Key="OnBrandBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#E8A33D" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#28E8A33D" />
+    <LinearGradientBrush x:Key="BrandGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#356150" Offset="0" />
+      <GradientStop Color="#183C2D" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#1D4937" Offset="0" />
+      <GradientStop Color="#112A20" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Light surfaces -->
+    <SolidColorBrush x:Key="CanvasBrush" Color="#F4F2EE" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SunkenBrush" Color="#EEEBE5" />
+    <SolidColorBrush x:Key="LineBrush" Color="#E3DFD7" />
+    <SolidColorBrush x:Key="InkBrush" Color="#15171C" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#6E6B66" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#C2412D" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#2E7D57" />
+    <SolidColorBrush x:Key="ScrimBrush" Color="#B30E1013" />
+
+    <!-- Dark "chrome": the ticket, the nav rail, the back-office sidebar -->
+    <SolidColorBrush x:Key="ChromeBrush" Color="#131519" />
+    <SolidColorBrush x:Key="ChromeRaisedBrush" Color="#1D2026" />
+    <SolidColorBrush x:Key="ChromeHoverBrush" Color="#262A32" />
+    <SolidColorBrush x:Key="ChromeLineBrush" Color="#2A2E36" />
+    <SolidColorBrush x:Key="OnChromeBrush" Color="#F4F2EE" />
+    <SolidColorBrush x:Key="ChromeMutedBrush" Color="#9298A3" />
+    <SolidColorBrush x:Key="ChromeSuccessBrush" Color="#7AD3A6" />
+
+    <CornerRadius x:Key="Radius">14</CornerRadius>
+    <CornerRadius x:Key="RadiusSmall">10</CornerRadius>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <!-- ===== Type ===== -->
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.display">
+      <Setter Property="FontSize" Value="34" />
+      <Setter Property="FontWeight" Value="ExtraBold" />
+    </Style>
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="26" />
+      <Setter Property="FontWeight" Value="ExtraBold" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="Margin" Value="0,12,0,6" />
+    </Style>
+    <Style Selector="TextBlock.eyebrow">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="ExtraBold" />
+      <Setter Property="Foreground" Value="{DynamicResource BrandBrush}" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.onChrome">
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+    </Style>
+    <Style Selector="TextBlock.chromeMuted">
+      <Setter Property="Foreground" Value="{DynamicResource ChromeMutedBrush}" />
+    </Style>
+
+    <!-- ===== Surfaces ===== -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius}" />
+      <Setter Property="Padding" Value="22" />
+      <Setter Property="BoxShadow" Value="0 1 2 0 #0F000000, 0 10 30 -14 #33000000" />
+    </Style>
+    <Style Selector="Border.scrim">
+      <Setter Property="Background" Value="{DynamicResource ScrimBrush}" />
+    </Style>
+    <Style Selector="Border.sheet">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Padding" Value="32" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="BoxShadow" Value="0 30 80 -10 #66000000" />
+    </Style>
+    <!-- a small rounded square holding an icon -->
+    <Style Selector="Border.iconBadge">
+      <Setter Property="Width" Value="44" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource BrandSoftBrush}" />
+    </Style>
+    <Style Selector="Border.iconBadge > PathIcon">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Foreground" Value="{DynamicResource BrandBrush}" />
+    </Style>
+    <Style Selector="Border.pill">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- ===== Buttons (touch sized, with a press animation) ===== -->
+    <Style Selector="Button">
+      <Setter Property="MinHeight" Value="46" />
+      <Setter Property="Padding" Value="20,10" />
+      <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="RenderTransform" Value="scale(1)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.09" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button:pressed">
+      <Setter Property="RenderTransform" Value="scale(0.97)" />
+    </Style>
+
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnBrandBrush}" />
+    </Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 8 20 -8 #66000000" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnBrandBrush}" />
+      <Setter Property="Opacity" Value="0.94" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnBrandBrush}" />
+    </Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SunkenBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+    </Style>
+
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SunkenBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+    </Style>
+    <Style Selector="Button.danger">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource BrandBrush}" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+
+    <!-- keypad keys -->
+    <Style Selector="Button.key">
+      <Setter Property="FontSize" Value="26" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="MinHeight" Value="66" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="5" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Background" Value="{DynamicResource SunkenBrush}" />
+    </Style>
+    <Style Selector="Button.key:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+    </Style>
+
+    <!-- product buttons -->
+    <Style Selector="Button.tile">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,12,12" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 2 4 0 #14000000, 0 12 24 -14 #55000000" />
+    </Style>
+    <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+      <Setter Property="BoxShadow" Value="0 4 8 0 #1A000000, 0 18 32 -14 #66000000" />
+    </Style>
+    <Style Selector="Button.tile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+    </Style>
+
+    <Style Selector="Button.choice">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="20,18" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Button.choice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BrandBrush}" />
+    </Style>
+
+    <Style Selector="Button.chip">
+      <Setter Property="MinHeight" Value="42" />
+      <Setter Property="Padding" Value="16,6" />
+      <Setter Property="CornerRadius" Value="21" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.chip.on">
+      <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="Button.chip.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource InkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SurfaceBrush}" />
+    </Style>
+
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderThickness" Value="3" />
+    </Style>
+    <Style Selector="Button.swatch /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 0 0 1 #22000000" />
+    </Style>
+
+    <!-- buttons that live on the dark chrome -->
+    <Style Selector="Button.chrome">
+      <Setter Property="Background" Value="{DynamicResource ChromeRaisedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.chrome:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChromeHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+    </Style>
+    <Style Selector="Button.chrome:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChromeHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+    </Style>
+    <Style Selector="Button.chrome:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChromeRaisedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ChromeMutedBrush}" />
+    </Style>
+    <Style Selector="Button.chrome PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+    </Style>
+
+    <!-- tip choices on the dark payment panel -->
+    <Style Selector="Button.tip">
+      <Setter Property="Background" Value="{DynamicResource ChromeRaisedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ChromeLineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.tip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChromeHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ChromeLineBrush}" />
+    </Style>
+    <Style Selector="Button.tip:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChromeHoverBrush}" />
+    </Style>
+    <Style Selector="Button.tip.on /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.tip.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
+    <!-- the icon rail on the register -->
+    <Style Selector="Button.rail">
+      <Setter Property="Width" Value="64" />
+      <Setter Property="Height" Value="64" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource ChromeMutedBrush}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChromeRaisedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+    </Style>
+    <Style Selector="Button.rail.on">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnBrandBrush}" />
+    </Style>
+    <Style Selector="Button.rail PathIcon">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+
+    <Style Selector="PathIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+
+    <!-- ===== Inputs ===== -->
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="46" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <Style Selector="TextBox.onChrome">
+      <Setter Property="Background" Value="{DynamicResource ChromeRaisedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ChromeLineBrush}" />
+      <Setter Property="CaretBrush" Value="{DynamicResource OnChromeBrush}" />
+    </Style>
+    <Style Selector="TextBox.onChrome:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource ChromeHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ChromeLineBrush}" />
+    </Style>
+    <Style Selector="TextBox.onChrome:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource ChromeHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="TextBox.onChrome:pointerover, TextBox.onChrome:focus">
+      <Setter Property="Foreground" Value="{DynamicResource OnChromeBrush}" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="MinHeight" Value="46" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="CornerRadius" Value="{StaticResource RadiusSmall}" />
+    </Style>
+    <Style Selector="NumericUpDown">
+      <Setter Property="MinHeight" Value="46" />
+    </Style>
+
+    <!-- ===== Lists ===== -->
+    <Style Selector="ListBox.rows">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem">
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrandSoftBrush}" />
+    </Style>
+
+    <!-- back-office sidebar -->
+    <Style Selector="ListBox.nav">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="Margin" Value="12,1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource ChromeMutedBrush}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ChromeRaisedBrush}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrandGradientBrush}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource OnBrandBrush}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem TextBlock">
+      <Setter Property="Foreground" Value="{Binding $parent[ListBoxItem].Foreground}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem PathIcon">
+      <Setter Property="Foreground" Value="{Binding $parent[ListBoxItem].Foreground}" />
+    </Style>
+  </Application.Styles>
+</Application>

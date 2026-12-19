@@ -1,0 +1,148 @@
+[
+ [
+  "Getting started",
+  [
+   [
+    "install",
+    "Install JavonixPOS"
+   ],
+   [
+    "setup",
+    "The setup wizard"
+   ],
+   [
+    "license",
+    "Free trial, plans and your license"
+   ]
+  ]
+ ],
+ [
+  "Selling",
+  [
+   [
+    "selling",
+    "Ring up a sale"
+   ],
+   [
+    "payments",
+    "Take payment"
+   ],
+   [
+    "discounts",
+    "Discounts and promo codes"
+   ],
+   [
+    "rewards",
+    "Rewards customers"
+   ],
+   [
+    "holds-receipts",
+    "Held orders, receipts and no-sale"
+   ],
+   [
+    "refunds",
+    "Refunds and reprints"
+   ],
+   [
+    "end-of-day",
+    "Cash drawer and end of day"
+   ]
+  ]
+ ],
+ [
+  "Back office",
+  [
+   [
+    "back-office",
+    "Back office and sign-in"
+   ],
+   [
+    "products",
+    "Products and stock"
+   ],
+   [
+    "import",
+    "Import your inventory"
+   ],
+   [
+    "categories",
+    "Categories"
+   ],
+   [
+    "taxes",
+    "Sales tax"
+   ],
+   [
+    "employees",
+    "Employees, PINs and permissions"
+   ],
+   [
+    "branding",
+    "Look and receipt"
+   ],
+   [
+    "reports",
+    "Today and reports"
+   ],
+   [
+    "tax-report",
+    "Sales tax report"
+   ]
+  ]
+ ],
+ [
+  "Hardware",
+  [
+   [
+    "hardware",
+    "Hardware checklist"
+   ],
+   [
+    "printers",
+    "Receipt printers"
+   ],
+   [
+    "drawers-scanners",
+    "Cash drawers and barcode scanners"
+   ],
+   [
+    "card-readers",
+    "Card readers and tap to pay"
+   ],
+   [
+    "screens",
+    "Touch screens and the customer screen"
+   ]
+  ]
+ ],
+ [
+  "Multiple registers",
+  [
+   [
+    "multi-register",
+    "Run several registers"
+   ],
+   [
+    "backups",
+    "Backups and your data"
+   ]
+  ]
+ ],
+ [
+  "Help",
+  [
+   [
+    "troubleshooting",
+    "Troubleshooting"
+   ],
+   [
+    "faq",
+    "Questions and answers"
+   ],
+   [
+    "support",
+    "Get help"
+   ]
+  ]
+ ]
+]

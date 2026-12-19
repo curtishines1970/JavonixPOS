@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Company>Jitdesigns LLC</Company>
+    <Product>JavonixPOS</Product>
+    <Version>1.0.0</Version>
+    <!-- Keep the build green while the product is young; tighten later. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;MVVMTK0045</NoWarn>
+  </PropertyGroup>
+</Project>

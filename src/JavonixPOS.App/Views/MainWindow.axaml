@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="using:JavonixPOS.App.Services"
+        x:Class="JavonixPOS.App.Views.MainWindow"
+        Title="JavonixPOS"
+        Icon="/Assets/javonixpos.ico"
+        Width="1366" Height="820" MinWidth="1024" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource CanvasBrush}">
+  <Grid>
+    <ContentControl Content="{Binding Current}" />
+
+    <!-- Manager approval (PIN) -->
+    <Border Classes="scrim" IsVisible="{Binding IsApprovalOpen}">
+      <Border Classes="sheet" Width="400">
+        <StackPanel Spacing="14">
+          <Border Classes="iconBadge" Width="56" Height="56" CornerRadius="28" HorizontalAlignment="Left">
+            <PathIcon Data="{x:Static s:Icons.Key}" Width="24" Height="24" />
+          </Border>
+          <TextBlock Text="Manager approval" FontSize="22" FontWeight="ExtraBold" />
+          <TextBlock Classes="muted" Text="{Binding ApprovalReason}" TextWrapping="Wrap" />
+          <Border Background="{DynamicResource SunkenBrush}" CornerRadius="14" Padding="12" Height="60">
+            <TextBlock Text="{Binding ApprovalDots}" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <UniformGrid Columns="3">
+            <Button Classes="key" Content="1" Command="{Binding ApprovalKeyCommand}" CommandParameter="1" />
+            <Button Classes="key" Content="2" Command="{Binding ApprovalKeyCommand}" CommandParameter="2" />
+            <Button Classes="key" Content="3" Command="{Binding ApprovalKeyCommand}" CommandParameter="3" />
+            <Button Classes="key" Content="4" Command="{Binding ApprovalKeyCommand}" CommandParameter="4" />
+            <Button Classes="key" Content="5" Command="{Binding ApprovalKeyCommand}" CommandParameter="5" />
+            <Button Classes="key" Content="6" Command="{Binding ApprovalKeyCommand}" CommandParameter="6" />
+            <Button Classes="key" Content="7" Command="{Binding ApprovalKeyCommand}" CommandParameter="7" />
+            <Button Classes="key" Content="8" Command="{Binding ApprovalKeyCommand}" CommandParameter="8" />
+            <Button Classes="key" Content="9" Command="{Binding ApprovalKeyCommand}" CommandParameter="9" />
+            <Button Classes="key" Command="{Binding ApprovalKeyCommand}" CommandParameter="back"><PathIcon Data="{x:Static s:Icons.Backspace}" Width="22" Height="22" /></Button>
+            <Button Classes="key" Content="0" Command="{Binding ApprovalKeyCommand}" CommandParameter="0" />
+            <Button Classes="key primary" Content="OK" Command="{Binding ApproveCommand}" />
+          </UniformGrid>
+          <Button Classes="quiet" Content="Cancel" HorizontalAlignment="Stretch" Command="{Binding CancelApprovalCommand}" />
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- New version available (automatic updates) -->
+    <Border IsVisible="{Binding IsUpdateCardVisible}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,24,24"
+            Width="380" Background="{DynamicResource ChromeBrush}" CornerRadius="18" Padding="18"
+            BoxShadow="0 18 40 -12 #66000000" BorderBrush="{DynamicResource ChromeLineBrush}" BorderThickness="1">
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
+        <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource BrandGradientBrush}" VerticalAlignment="Top">
+          <PathIcon Data="{x:Static s:Icons.Download}" Width="20" Height="20" Foreground="{DynamicResource OnBrandBrush}" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="14,0,8,0" Spacing="4">
+          <TextBlock Text="{Binding UpdateTitle}" Classes="onChrome" FontWeight="ExtraBold" FontSize="15" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding UpdateText}" Classes="chromeMuted" FontSize="12.5" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="quiet" Command="{Binding DismissUpdateCommand}" IsVisible="{Binding CanDismissUpdate}"
+                Width="34" Height="34" Padding="0" VerticalAlignment="Top" ToolTip.Tip="Later">
+          <PathIcon Data="{x:Static s:Icons.Close}" Width="14" Height="14" Foreground="{DynamicResource ChromeMutedBrush}" />
+        </Button>
+        <Button Grid.Row="1" Grid.ColumnSpan="3" Classes="primary" Margin="0,14,0,0" HorizontalAlignment="Stretch" MinHeight="44"
+                Content="{Binding UpdateButton}" Command="{Binding InstallUpdateCommand}" IsEnabled="{Binding !UpdateBusy}" />
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Margin="0,8,0,0" Classes="chromeMuted" FontSize="11" HorizontalAlignment="Center">
+          <Run Text="You have" /> <Run Text="{Binding AppVersion, Mode=OneTime}" FontWeight="Bold" />
+        </TextBlock>
+      </Grid>
+    </Border>
+
+    <!-- Toast -->
+    <Border IsVisible="{Binding IsToastVisible}" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,32"
+            Background="{DynamicResource ChromeBrush}" CornerRadius="16" Padding="18,14" MaxWidth="680"
+            BoxShadow="0 20 50 -12 #80000000">
+      <StackPanel Orientation="Horizontal" Spacing="14">
+        <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource ChromeRaisedBrush}" VerticalAlignment="Center">
+          <Grid>
+            <PathIcon Data="{x:Static s:Icons.CheckCircle}" Width="18" Height="18" Foreground="{DynamicResource ChromeSuccessBrush}" IsVisible="{Binding !ToastIsError}" />
+            <PathIcon Data="{x:Static s:Icons.Alert}" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding ToastIsError}" />
+          </Grid>
+        </Border>
+        <TextBlock Text="{Binding Toast}" Foreground="{DynamicResource OnChromeBrush}" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="540" VerticalAlignment="Center" />
+        <Button Classes="link" Content="OK" Foreground="{DynamicResource AccentBrush}" Command="{Binding DismissToastCommand}" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

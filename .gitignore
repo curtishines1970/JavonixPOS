@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+publish/
+installer/Output/
+*.db
+*.db-shm
+*.db-wal
+
+# release builds (signed installers + update feed) - upload these to the server, not to git
+release/

@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="JavonixPOS.App.Views.BackOffice.NetworkView">
+  <ScrollViewer>
+    <StackPanel Margin="36,28" Spacing="16" MaxWidth="820" HorizontalAlignment="Left">
+      <TextBlock Classes="display" Text="Network &amp; registers" />
+      <TextBlock Text="{Binding RoleText}" TextWrapping="Wrap" FontSize="15" />
+      <TextBlock Text="{Binding ServerError}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+
+      <!-- main register: how others join -->
+      <Border Classes="card" IsVisible="{Binding IsMain}">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="Add a register" />
+            <TextBlock TextWrapping="Wrap" Text="On the new register, install JavonixPOS and choose “Join an existing register”. It finds this one by itself. Enter this code when asked:" />
+            <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap">
+              <Run Text="If it can't find this register, type one of these addresses: " /><Run Text="{Binding Addresses}" FontWeight="SemiBold" />
+            </TextBlock>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding JoinCode}" FontSize="44" FontWeight="Bold" FontFamily="Consolas,Menlo,monospace" HorizontalAlignment="Center" />
+            <Button Classes="link" Content="New code" Command="{Binding NewCodeCommand}" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- registers list -->
+      <Border Classes="card" IsVisible="{Binding HostsData}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Registers" />
+          <ItemsControl ItemsSource="{Binding Stations}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="Auto,40,*,Auto" Margin="0,6">
+                  <Ellipse Width="10" Height="10" Fill="SeaGreen" IsVisible="{Binding Online}" VerticalAlignment="Center" />
+                  <Ellipse Width="10" Height="10" Fill="LightGray" IsVisible="{Binding !Online}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Code}" FontWeight="Bold" HorizontalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding Name}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Seen}" Classes="muted" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Receipt numbers start with the register's letter (A-00042), so you always know where a sale was rung up." />
+        </StackPanel>
+      </Border>
+
+      <!-- joined -->
+      <Border Classes="card" IsVisible="{Binding IsJoined}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Connection" />
+          <TextBlock Text="{Binding SyncText}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="13"
+                     Text="If the main register is off or the network drops, keep selling. Sales are kept here and sent the moment it's back." />
+          <Button Classes="quiet" Content="Sync now" Command="{Binding SyncNowCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <!-- standalone -> main -->
+      <Border Classes="card" IsVisible="{Binding IsStandalone}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Add more registers" />
+          <TextBlock TextWrapping="Wrap" Text="Make this the main register. Your items, sales and settings stay right here; other registers on the same network connect to it." />
+          <Button Classes="primary" Content="Make this the main register" Command="{Binding MakeMainCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <!-- backups -->
+      <Border Classes="card" IsVisible="{Binding HostsData}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Backups" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="JavonixPOS backs up once a day and keeps the last 14. Copy the folder to a USB stick or cloud drive now and then." />
+          <TextBlock Text="{Binding LastBackup}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="quiet" Content="Back up now" Command="{Binding BackupCommand}" />
+            <Button Classes="link" Content="Open backups folder" Command="{Binding OpenBackupsCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,40" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.EmployeesView">
+  <Grid ColumnDefinitions="400,*">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="28,24,12,24">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="h1" Text="Employees" />
+        <Button Grid.Column="1" Classes="primary" Content="+ New person" Command="{Binding NewCommand}" />
+      </Grid>
+      <StackPanel Grid.Row="1" Margin="0,10,0,10" Spacing="8">
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="Everyone signs in with their own PIN, so every sale shows who rang it up." />
+      </StackPanel>
+      <ListBox Grid.Row="2" Classes="rows" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Role}" Classes="muted" FontSize="12" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+    <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0">
+      <Grid>
+        <TextBlock Classes="muted" Text="Pick a person, or add one." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasEdit}" />
+        <ScrollViewer IsVisible="{Binding HasEdit}">
+          <StackPanel Margin="32,24" Spacing="4" MaxWidth="640" HorizontalAlignment="Left">
+            <TextBlock Classes="label" Text="NAME (PRINTS ON RECEIPTS)" />
+            <TextBox Text="{Binding Edit.Name}" />
+            <TextBlock Classes="label" Text="ROLE" />
+            <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding EditRole}">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static s:Labels.Enum}}" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="label" Text="PIN (4–8 DIGITS) — LEAVE EMPTY TO KEEP THE CURRENT ONE" />
+            <TextBox Text="{Binding NewPin}" PasswordChar="●" MaxLength="8" Width="200" HorizontalAlignment="Left" />
+            <CheckBox Content="Can sign in" IsChecked="{Binding Edit.IsActive}" Margin="0,12,0,0" />
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,24,0,40">
+              <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsNew}" />
+              <Button Grid.Column="2" Classes="primary" Content="Save" Command="{Binding SaveCommand}" Padding="40,12" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

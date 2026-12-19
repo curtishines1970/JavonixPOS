@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="using:JavonixPOS.App.Services"
+             x:Class="JavonixPOS.App.Views.BackOffice.CategoriesView">
+  <Grid ColumnDefinitions="400,*">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="28,24,12,24">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="h1" Text="Categories" />
+        <Button Grid.Column="1" Classes="primary" Content="+ New category" Command="{Binding NewCommand}" />
+      </Grid>
+      <StackPanel Grid.Row="1" Margin="0,10,0,10" Spacing="8">
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="Categories become the tabs across the top of the register." />
+      </StackPanel>
+      <ListBox Grid.Row="2" Classes="rows" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Ellipse Width="14" Height="14" Fill="{Binding Color, Converter={x:Static s:Labels.Brush}}" />
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+    <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0">
+      <Grid>
+        <TextBlock Classes="muted" Text="Pick a category, or add one." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasEdit}" />
+        <ScrollViewer IsVisible="{Binding HasEdit}">
+          <StackPanel Margin="32,24" Spacing="4" MaxWidth="640" HorizontalAlignment="Left">
+            <TextBlock Classes="label" Text="NAME" />
+            <TextBox Text="{Binding Edit.Name}" FontSize="18" />
+            <TextBlock Classes="label" Text="COLOR (TABS AND PRODUCT BUTTONS)" />
+            <ItemsControl ItemsSource="{Binding Swatches}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Classes="swatch" Background="{Binding Converter={x:Static s:Labels.Brush}}"
+                          Command="{Binding $parent[UserControl].DataContext.PickColorCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBox Text="{Binding Edit.Color}" Width="160" HorizontalAlignment="Left" />
+            <TextBlock Classes="label" Text="ORDER ON THE REGISTER (LOWER COMES FIRST)" />
+            <NumericUpDown Value="{Binding Edit.SortOrder}" Minimum="0" Maximum="999" FormatString="0" Width="140" HorizontalAlignment="Left" />
+            <CheckBox Content="Show on the register" IsChecked="{Binding Edit.IsActive}" Margin="0,12,0,0" />
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,24,0,40">
+              <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsNew}" />
+              <Button Grid.Column="2" Classes="primary" Content="Save" Command="{Binding SaveCommand}" Padding="40,12" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

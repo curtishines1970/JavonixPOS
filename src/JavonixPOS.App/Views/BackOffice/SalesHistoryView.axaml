@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="JavonixPOS.App.Views.BackOffice.SalesHistoryView">
+  <Grid ColumnDefinitions="420,*">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="28,24,12,24">
+      <TextBlock Classes="h1" Text="Sales" />
+      <TextBox Grid.Row="1" Text="{Binding Search}" Watermark="Receipt number or customer" Margin="0,14,0,10" />
+      <ListBox Grid.Row="2" Classes="rows" ItemsSource="{Binding Sales}" SelectedItem="{Binding Selected}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold">
+                  <Run Text="{Binding Number}" /><Run Text="  " /><Run Text="{Binding Status}" Foreground="{DynamicResource MutedBrush}" FontWeight="Normal" FontSize="12" />
+                </TextBlock>
+                <TextBlock Classes="muted" FontSize="12">
+                  <Run Text="{Binding CreatedLocal, StringFormat='{}{0:ddd M/d h:mm tt}'}" /><Run Text=" · " /><Run Text="{Binding EmployeeName}" />
+                </TextBlock>
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat='{}{0:C}'}" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+
+    <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0">
+      <Grid>
+        <TextBlock Classes="muted" Text="Pick a sale to see the receipt." HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasSelected}" />
+        <ScrollViewer IsVisible="{Binding HasSelected}">
+          <StackPanel Margin="32,24" Spacing="10" MaxWidth="560" HorizontalAlignment="Left" DataContext="{Binding Selected}">
+            <TextBlock Classes="display" Text="{Binding Number}" />
+            <TextBlock Classes="muted">
+              <Run Text="{Binding Status}" /><Run Text=" · Cashier " /><Run Text="{Binding EmployeeName}" /><Run Text=" · " /><Run Text="{Binding CustomerName}" />
+            </TextBlock>
+            <Border Classes="card" Margin="0,10,0,0">
+              <StackPanel Spacing="6">
+                <ItemsControl ItemsSource="{Binding Lines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                        <StackPanel>
+                          <TextBlock><Run Text="{Binding Quantity, StringFormat='{}{0:0.##} ×'}" /><Run Text=" " /><Run Text="{Binding Name}" /></TextBlock>
+                          <TextBlock Text="{Binding ModifiersText}" Classes="muted" FontSize="12" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding LineTotal, StringFormat='{}{0:C}'}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Separator />
+                <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Discounts" Classes="muted" /><TextBlock Grid.Column="1" Text="{Binding DiscountTotal, StringFormat='−{0:C}'}" /></Grid>
+                <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Tax" Classes="muted" /><TextBlock Grid.Column="1" Text="{Binding TaxTotal, StringFormat='{}{0:C}'}" /></Grid>
+                <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Tip" Classes="muted" /><TextBlock Grid.Column="1" Text="{Binding Tip, StringFormat='{}{0:C}'}" /></Grid>
+                <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Total" FontWeight="Bold" /><TextBlock Grid.Column="1" Text="{Binding Total, StringFormat='{}{0:C}'}" FontWeight="Bold" /></Grid>
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="label" Text="PAID WITH" />
+            <TextBlock Text="{Binding $parent[UserControl].DataContext.PaymentsText}" />
+            <TextBlock Text="{Binding Note}" Classes="muted" FontStyle="Italic" />
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,14,0,0">
+              <Button Classes="quiet" Content="Reprint receipt" Command="{Binding $parent[UserControl].DataContext.ReprintCommand}" />
+              <Button Classes="danger" Content="Refund" Command="{Binding $parent[UserControl].DataContext.RefundCommand}"
+                      IsVisible="{Binding $parent[UserControl].DataContext.CanRefund}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
